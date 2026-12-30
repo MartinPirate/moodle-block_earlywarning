@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\external;
+namespace block_earlywarning\external;
 
-use block_atrisk\local\nudge;
-use block_atrisk\local\service;
+use block_earlywarning\local\nudge;
+use block_earlywarning\local\service;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
@@ -26,12 +26,11 @@ use core_external\external_value;
 /**
  * Send a nudge to a student from the dashboard.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class send_nudge extends external_api {
-
     /**
      * Parameters.
      *
@@ -56,11 +55,13 @@ class send_nudge extends external_api {
     public static function execute(int $courseid, int $userid, string $message): array {
         global $DB, $USER;
         ['courseid' => $courseid, 'userid' => $userid, 'message' => $message] = self::validate_parameters(
-            self::execute_parameters(), ['courseid' => $courseid, 'userid' => $userid, 'message' => $message]);
+            self::execute_parameters(),
+            ['courseid' => $courseid, 'userid' => $userid, 'message' => $message]
+        );
 
         $context = \context_course::instance($courseid);
         self::validate_context($context);
-        require_capability('block/atrisk:contact', $context);
+        require_capability('block/earlywarning:contact', $context);
 
         if (\core_text::strlen($message) > 4000) {
             throw new \invalid_parameter_exception('Message too long');

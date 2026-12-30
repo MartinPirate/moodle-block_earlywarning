@@ -15,21 +15,21 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_atrisk/nudge_body
+    @template block_earlywarning/nudge_body
 
     Body of the nudge modal: editable message.
 
     Example context (json):
     { "fullname": "Amina Otieno", "userpicture": "", "text": "Hi Amina", "reasonshtml": "" }
 }}
-<div class="block_atrisk-modal">
-    <div class="block_atrisk-modal-who">
-        <span class="block_atrisk-avatar">{{{userpicture}}}</span>
+<div class="block_earlywarning-modal">
+    <div class="block_earlywarning-modal-who">
+        <span class="block_earlywarning-avatar">{{{userpicture}}}</span>
         <div>
             <div class="fw-semibold">{{fullname}}</div>
-            <div class="block_atrisk-reasons">{{{reasonshtml}}}</div>
+            <div class="block_earlywarning-reasons">{{{reasonshtml}}}</div>
         </div>
     </div>
-    <label class="form-label" for="block_atrisk-nudge-text">{{#str}}nudge_help, block_atrisk{{/str}}</label>
-    <textarea id="block_atrisk-nudge-text" class="form-control" rows="9" maxlength="4000">{{text}}</textarea>
+    <label class="form-label" for="block_earlywarning-nudge-text">{{#str}}nudge_help, block_earlywarning{{/str}}</label>
+    <textarea id="block_earlywarning-nudge-text" class="form-control" rows="9" maxlength="4000">{{text}}</textarea>
 </div>

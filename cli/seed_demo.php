@@ -17,7 +17,7 @@
 /**
  * Seed believable at-risk demo data into an existing course.
  *
- * Adds a handful of assignments, quizzes and pages (tagged with idnumber "atrisk-demo-*"),
+ * Adds a handful of assignments, quizzes and pages (tagged with idnumber "earlywarning-demo-*"),
  * then gives each enrolled student one of four engagement profiles and generates
  * matching course visits, log events, submissions, quiz attempts, grades and
  * activity completion. Finally it adds the block to the course and computes scores.
@@ -25,9 +25,9 @@
  * Safe to re-run: demo activities are reused and the generated per-student data is
  * replaced, not duplicated. Never run it on a production site.
  *
- * Usage: php blocks/atrisk/cli/seed_demo.php --courseid=2
+ * Usage: php blocks/earlywarning/cli/seed_demo.php --courseid=2
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -81,7 +81,7 @@ if (count($update) > 1) {
  * @param array $record
  * @return stdClass module instance record with ->cmid
  */
-function block_atrisk_demo_module(string $modname, string $idnumber, array $record): stdClass {
+function block_earlywarning_demo_module(string $modname, string $idnumber, array $record): stdClass {
     global $DB, $course, $generator;
     $cm = $DB->get_record('course_modules', ['course' => $course->id, 'idnumber' => $idnumber]);
     if ($cm) {
@@ -106,7 +106,7 @@ $assignspec = [
 ];
 $assigns = [];
 foreach ($assignspec as $i => [$name, $daysago]) {
-    $assigns[] = block_atrisk_demo_module('assign', 'atrisk-demo-assign-' . $i, [
+    $assigns[] = block_earlywarning_demo_module('assign', 'earlywarning-demo-assign-' . $i, [
         'name' => $name, 'duedate' => $now - $daysago * DAYSECS, 'allowsubmissionsfromdate' => $now - 42 * DAYSECS,
         'assignsubmission_onlinetext_enabled' => 1, 'nosubmissions' => 0, 'grade' => 100,
     ]);
@@ -114,21 +114,23 @@ foreach ($assignspec as $i => [$name, $daysago]) {
 $quizspec = [['Quiz 1: Business environments', 18], ['Quiz 2: Marketing mix', 5]];
 $quizzes = [];
 foreach ($quizspec as $i => [$name, $daysago]) {
-    $quizzes[] = block_atrisk_demo_module('quiz', 'atrisk-demo-quiz-' . $i, [
+    $quizzes[] = block_earlywarning_demo_module('quiz', 'earlywarning-demo-quiz-' . $i, [
         'name' => $name, 'timeopen' => $now - ($daysago + 7) * DAYSECS, 'timeclose' => $now - $daysago * DAYSECS,
         'grade' => 10, 'sumgrades' => 10,
     ]);
 }
 $pages = [];
-foreach (['Week 1 reading: What is a business?', 'Week 2 reading: Stakeholders', 'Week 3 reading: Marketing basics',
-        'Week 4 reading: Operations', 'Week 5 reading: Finance for managers'] as $i => $name) {
-    $pages[] = block_atrisk_demo_module('page', 'atrisk-demo-page-' . $i, ['name' => $name]);
+foreach (
+    ['Week 1 reading: What is a business?', 'Week 2 reading: Stakeholders', 'Week 3 reading: Marketing basics',
+        'Week 4 reading: Operations', 'Week 5 reading: Finance for managers'] as $i => $name
+) {
+    $pages[] = block_earlywarning_demo_module('page', 'earlywarning-demo-page-' . $i, ['name' => $name]);
 }
 rebuild_course_cache($course->id, true);
 
 // The block itself.
-if (!$DB->record_exists('block_instances', ['blockname' => 'atrisk', 'parentcontextid' => $context->id])) {
-    $generator->create_block('atrisk', ['parentcontextid' => $context->id, 'pagetypepattern' => 'course-view-*',
+if (!$DB->record_exists('block_instances', ['blockname' => 'earlywarning', 'parentcontextid' => $context->id])) {
+    $generator->create_block('earlywarning', ['parentcontextid' => $context->id, 'pagetypepattern' => 'course-view-*',
         'defaultregion' => 'side-pre', 'defaultweight' => -10]);
     cli_writeln('Block added to the course page.');
 }
@@ -161,8 +163,11 @@ $plan = array_combine($keys, $vals);
 
 $assignids = array_map(fn($a) => $a->id, $assigns);
 $quizids = array_map(fn($q) => $q->id, $quizzes);
-$cmids = array_merge(array_map(fn($a) => $a->cmid, $assigns), array_map(fn($q) => $q->cmid, $quizzes),
-    array_map(fn($p) => $p->cmid, $pages));
+$cmids = array_merge(
+    array_map(fn($a) => $a->cmid, $assigns),
+    array_map(fn($q) => $q->cmid, $quizzes),
+    array_map(fn($p) => $p->cmid, $pages)
+);
 $coursestart = (int) $course->startdate;
 
 $transaction = $DB->start_delegated_transaction();
@@ -180,8 +185,11 @@ foreach ($students as $student) {
     }
     [$cin, $cp] = $DB->get_in_or_equal($cmids, SQL_PARAMS_NAMED);
     $DB->delete_records_select('course_modules_completion', "coursemoduleid $cin AND userid = :uid", $cp + ['uid' => $uid]);
-    $DB->delete_records_select('logstore_standard_log', "courseid = :cid AND userid = :uid AND origin = 'atriskdemo'",
-        ['cid' => $course->id, 'uid' => $uid]);
+    $DB->delete_records_select(
+        'logstore_standard_log',
+        "courseid = :cid AND userid = :uid AND origin = 'ewdemo'",
+        ['cid' => $course->id, 'uid' => $uid]
+    );
 
     // Last visit.
     $lastaccess = $now - mt_rand($range[0] * DAYSECS, $range[1] * DAYSECS + DAYSECS - 1);
@@ -202,7 +210,7 @@ foreach ($students as $student) {
             $logs[] = (object) ['eventname' => '\\core\\event\\course_viewed', 'component' => 'core', 'action' => 'viewed',
                 'target' => 'course', 'crud' => 'r', 'edulevel' => 2, 'contextid' => $context->id,
                 'contextlevel' => CONTEXT_COURSE, 'contextinstanceid' => $course->id, 'userid' => $uid,
-                'courseid' => $course->id, 'anonymous' => 0, 'origin' => 'atriskdemo', 'timecreated' => $t];
+                'courseid' => $course->id, 'anonymous' => 0, 'origin' => 'ewdemo', 'timecreated' => $t];
         }
     }
     $DB->insert_records('logstore_standard_log', $logs);
@@ -216,8 +224,15 @@ foreach ($students as $student) {
             'status' => 'submitted', 'latest' => 1, 'attemptnumber' => 0, 'groupid' => 0,
             'timecreated' => $assign->duedate - DAYSECS, 'timemodified' => $assign->duedate - HOURSECS]);
         $grade = mt_rand($graderange[0], $graderange[1]);
-        grade_update('mod/assign', $course->id, 'mod', 'assign', $assign->id, 0,
-            ['userid' => $uid, 'rawgrade' => $grade]);
+        grade_update(
+            'mod/assign',
+            $course->id,
+            'mod',
+            'assign',
+            $assign->id,
+            0,
+            ['userid' => $uid, 'rawgrade' => $grade]
+        );
         $DB->insert_record('course_modules_completion', (object) ['coursemoduleid' => $assign->cmid, 'userid' => $uid,
             'completionstate' => COMPLETION_COMPLETE, 'timemodified' => $assign->duedate - HOURSECS]);
     }
@@ -261,6 +276,9 @@ $transaction->allow_commit();
 grade_force_full_regrading($course->id);
 grade_regrade_final_grades($course->id);
 \cache_helper::purge_by_event('changesincompletion');
-$count = \block_atrisk\local\service::compute_course($course, \block_atrisk\local\service::course_config((int) $course->id));
-$levels = \block_atrisk\local\service::level_counts((int) $course->id);
+$count = \block_earlywarning\local\service::compute_course(
+    $course,
+    \block_earlywarning\local\service::course_config((int) $course->id)
+);
+$levels = \block_earlywarning\local\service::level_counts((int) $course->id);
 cli_writeln("Scored {$count} students: {$levels['high']} high, {$levels['medium']} medium, {$levels['low']} low.");

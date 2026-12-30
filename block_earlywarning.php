@@ -17,17 +17,16 @@
 /**
  * Early-warning block: shows teachers which students are drifting away from the course.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class block_atrisk extends block_base {
-
+class block_earlywarning extends block_base {
     /**
      * Init.
      */
     public function init() {
-        $this->title = get_string('pluginname', 'block_atrisk');
+        $this->title = get_string('pluginname', 'block_earlywarning');
     }
 
     /**
@@ -68,7 +67,7 @@ class block_atrisk extends block_base {
 
     /**
      * Content: level counts, the top students to look at and a link to the dashboard.
-     * Students and anyone without block/atrisk:view get nothing, which hides the block.
+     * Students and anyone without block/earlywarning:view get nothing, which hides the block.
      *
      * @return stdClass
      */
@@ -78,11 +77,11 @@ class block_atrisk extends block_base {
         }
         $this->content = (object) ['text' => '', 'footer' => ''];
         $context = context_course::instance($this->page->course->id);
-        if (!has_capability('block/atrisk:view', $context)) {
+        if (!has_capability('block/earlywarning:view', $context)) {
             return $this->content;
         }
-        $renderable = new \block_atrisk\output\block_summary((int) $this->page->course->id);
-        $this->content->text = $this->page->get_renderer('block_atrisk')->render($renderable);
+        $renderable = new \block_earlywarning\output\block_summary((int) $this->page->course->id);
+        $this->content->text = $this->page->get_renderer('block_earlywarning')->render($renderable);
         return $this->content;
     }
 
@@ -93,7 +92,7 @@ class block_atrisk extends block_base {
      */
     public function instance_delete() {
         global $DB;
-        $DB->delete_records('block_atrisk_scores', ['courseid' => $this->page->course->id]);
+        $DB->delete_records('block_earlywarning_scores', ['courseid' => $this->page->course->id]);
         return true;
     }
 }

@@ -14,26 +14,25 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\task;
+namespace block_earlywarning\task;
 
-use block_atrisk\local\service;
+use block_earlywarning\local\service;
 
 /**
  * Nightly rebuild of the cached risk scores for every course with the block.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class compute_scores extends \core\task\scheduled_task {
-
     /**
      * Task name.
      *
      * @return string
      */
     public function get_name(): string {
-        return get_string('task_compute', 'block_atrisk');
+        return get_string('task_compute', 'block_earlywarning');
     }
 
     /**
@@ -49,9 +48,9 @@ class compute_scores extends \core\task\scheduled_task {
             // One broken course must not stop the others; log it and move on.
             try {
                 $count = service::compute_course($course, $config);
-                mtrace("  block_atrisk: course {$courseid}: scored {$count} students");
+                mtrace("  block_earlywarning: course {$courseid}: scored {$count} students");
             } catch (\Throwable $e) {
-                mtrace("  block_atrisk: course {$courseid} failed: " . $e->getMessage());
+                mtrace("  block_earlywarning: course {$courseid} failed: " . $e->getMessage());
                 debugging($e->getMessage() . "\n" . $e->getTraceAsString(), DEBUG_DEVELOPER);
             }
         }

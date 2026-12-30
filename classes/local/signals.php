@@ -14,18 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\local;
+namespace block_earlywarning\local;
 
 /**
  * Collects the raw engagement signals for every student in a course, in a handful of
  * set-based queries (one per signal, never one per student).
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class signals {
-
     /** @var int Number of weeks shown in the activity sparkline. */
     public const WEEKS = 8;
 
@@ -105,7 +104,9 @@ final class signals {
         [$in, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $params['courseid'] = $this->course->id;
         return array_map('intval', $DB->get_records_sql_menu(
-            "SELECT userid, timeaccess FROM {user_lastaccess} WHERE courseid = :courseid AND userid $in", $params));
+            "SELECT userid, timeaccess FROM {user_lastaccess} WHERE courseid = :courseid AND userid $in",
+            $params
+        ));
     }
 
     /**

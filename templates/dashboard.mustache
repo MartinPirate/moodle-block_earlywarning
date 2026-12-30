@@ -15,12 +15,12 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_atrisk/dashboard
+    @template block_earlywarning/dashboard
 
     Full teacher dashboard.
 
     Classes required for JS:
-    * block_atrisk-dashboard, [data-action=nudge], [data-action=contact], [data-region=lastcontact]
+    * block_earlywarning-dashboard, [data-action=nudge], [data-action=contact], [data-region=lastcontact]
 
     Example context (json):
     {
@@ -36,96 +36,96 @@
                   "lastcontact": "", "nudgetext": "Hi Amina"}]
     }
 }}
-<div class="block_atrisk-dashboard" data-courseid="{{courseid}}">
-    <div class="block_atrisk-hero card">
+<div class="block_earlywarning-dashboard" data-courseid="{{courseid}}">
+    <div class="block_earlywarning-hero card">
         <div class="card-body">
-            <div class="block_atrisk-hero-top">
+            <div class="block_earlywarning-hero-top">
                 <div>
-                    <h2 class="block_atrisk-title"><i class="fa-solid fa-life-ring" aria-hidden="true"></i>{{#str}}dashboard, block_atrisk{{/str}}</h2>
-                    <p class="block_atrisk-intro">{{#str}}dashboard_intro, block_atrisk{{/str}}</p>
+                    <h2 class="block_earlywarning-title"><i class="fa-solid fa-life-ring" aria-hidden="true"></i>{{#str}}dashboard, block_earlywarning{{/str}}</h2>
+                    <p class="block_earlywarning-intro">{{#str}}dashboard_intro, block_earlywarning{{/str}}</p>
                 </div>
-                <div class="block_atrisk-hero-actions">
-                    <a class="btn btn-outline-secondary" href="{{recomputeurl}}"><i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>{{#str}}recompute, block_atrisk{{/str}}</a>
-                    <a class="btn btn-primary" href="{{csvurl}}"><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>{{#str}}exportcsv, block_atrisk{{/str}}</a>
+                <div class="block_earlywarning-hero-actions">
+                    <a class="btn btn-outline-secondary" href="{{recomputeurl}}"><i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>{{#str}}recompute, block_earlywarning{{/str}}</a>
+                    <a class="btn btn-primary" href="{{csvurl}}"><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>{{#str}}exportcsv, block_earlywarning{{/str}}</a>
                 </div>
             </div>
             {{#hasdata}}
-            <div class="block_atrisk-stats">
-                <div class="block_atrisk-stat block_atrisk-stat-high"><span class="num">{{high}}</span><span class="lbl">{{#str}}level_high, block_atrisk{{/str}}</span><span class="pct">{{#str}}pctofclass, block_atrisk, {{highpct}}{{/str}}</span></div>
-                <div class="block_atrisk-stat block_atrisk-stat-medium"><span class="num">{{medium}}</span><span class="lbl">{{#str}}level_medium, block_atrisk{{/str}}</span><span class="pct">{{#str}}pctofclass, block_atrisk, {{mediumpct}}{{/str}}</span></div>
-                <div class="block_atrisk-stat block_atrisk-stat-low"><span class="num">{{low}}</span><span class="lbl">{{#str}}level_low, block_atrisk{{/str}}</span><span class="pct">{{#str}}pctofclass, block_atrisk, {{lowpct}}{{/str}}</span></div>
-                <div class="block_atrisk-stat block_atrisk-stat-model">
-                    <span class="lbl">{{#str}}scoringmodel, block_atrisk{{/str}}</span>
-                    <ul class="block_atrisk-weights list-unstyled">
-                        {{#weights}}<li><span>{{name}}</span><span class="block_atrisk-weightbar"><span style="width: {{barpct}}%"></span></span><b>{{weight}}</b></li>{{/weights}}
+            <div class="block_earlywarning-stats">
+                <div class="block_earlywarning-stat block_earlywarning-stat-high"><span class="num">{{high}}</span><span class="lbl">{{#str}}level_high, block_earlywarning{{/str}}</span><span class="pct">{{#str}}pctofclass, block_earlywarning, {{highpct}}{{/str}}</span></div>
+                <div class="block_earlywarning-stat block_earlywarning-stat-medium"><span class="num">{{medium}}</span><span class="lbl">{{#str}}level_medium, block_earlywarning{{/str}}</span><span class="pct">{{#str}}pctofclass, block_earlywarning, {{mediumpct}}{{/str}}</span></div>
+                <div class="block_earlywarning-stat block_earlywarning-stat-low"><span class="num">{{low}}</span><span class="lbl">{{#str}}level_low, block_earlywarning{{/str}}</span><span class="pct">{{#str}}pctofclass, block_earlywarning, {{lowpct}}{{/str}}</span></div>
+                <div class="block_earlywarning-stat block_earlywarning-stat-model">
+                    <span class="lbl">{{#str}}scoringmodel, block_earlywarning{{/str}}</span>
+                    <ul class="block_earlywarning-weights list-unstyled">
+                        {{#weights}}<li><span>{{name}}</span><span class="block_earlywarning-weightbar"><span style="width: {{barpct}}%"></span></span><b>{{weight}}</b></li>{{/weights}}
                     </ul>
                 </div>
             </div>
-            <div class="block_atrisk-distribution" role="img" aria-label="{{high}} / {{medium}} / {{low}}">
+            <div class="block_earlywarning-distribution" role="img" aria-label="{{high}} / {{medium}} / {{low}}">
                 <span class="seg seg-high" style="width: {{highpct}}%"></span><span class="seg seg-medium" style="width: {{mediumpct}}%"></span><span class="seg seg-low" style="width: {{lowpct}}%"></span>
             </div>
             {{/hasdata}}
         </div>
     </div>
 
-    <div class="block_atrisk-toolbar">
-        <nav class="block_atrisk-filters" aria-label="{{#str}}level, block_atrisk{{/str}}">
+    <div class="block_earlywarning-toolbar">
+        <nav class="block_earlywarning-filters" aria-label="{{#str}}level, block_earlywarning{{/str}}">
             {{#filters}}
-            <a class="block_atrisk-filter block_atrisk-filter-{{level}} {{#active}}active{{/active}}" href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}<span class="count">{{count}}</span></a>
+            <a class="block_earlywarning-filter block_earlywarning-filter-{{level}} {{#active}}active{{/active}}" href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}<span class="count">{{count}}</span></a>
             {{/filters}}
         </nav>
-        <span class="block_atrisk-meta"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{#str}}lastcomputed, block_atrisk, {{computed}}{{/str}} &middot; {{#str}}thresholds_summary, block_atrisk, { "high": {{thresholdhigh}}, "medium": {{thresholdmedium}} }{{/str}}</span>
+        <span class="block_earlywarning-meta"><i class="fa-regular fa-clock me-1" aria-hidden="true"></i>{{#str}}lastcomputed, block_earlywarning, {{computed}}{{/str}} &middot; {{#str}}thresholds_summary, block_earlywarning, { "high": {{thresholdhigh}}, "medium": {{thresholdmedium}} }{{/str}}</span>
     </div>
 
-    <div class="card block_atrisk-tablecard">
+    <div class="card block_earlywarning-tablecard">
         {{#hasrows}}
         <div class="table-responsive">
-            <table class="table block_atrisk-table mb-0">
+            <table class="table block_earlywarning-table mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{{#str}}student, block_atrisk{{/str}}</th>
-                        <th scope="col">{{#str}}level, block_atrisk{{/str}}</th>
-                        <th scope="col">{{#str}}why, block_atrisk{{/str}}</th>
-                        <th scope="col">{{#str}}weeklyactivity, block_atrisk{{/str}}</th>
-                        <th scope="col">{{#str}}lastcourseaccess, block_atrisk{{/str}}</th>
-                        {{#cancontact}}<th scope="col" class="text-end">{{#str}}actions, block_atrisk{{/str}}</th>{{/cancontact}}
+                        <th scope="col">{{#str}}student, block_earlywarning{{/str}}</th>
+                        <th scope="col">{{#str}}level, block_earlywarning{{/str}}</th>
+                        <th scope="col">{{#str}}why, block_earlywarning{{/str}}</th>
+                        <th scope="col">{{#str}}weeklyactivity, block_earlywarning{{/str}}</th>
+                        <th scope="col">{{#str}}lastcourseaccess, block_earlywarning{{/str}}</th>
+                        {{#cancontact}}<th scope="col" class="text-end">{{#str}}actions, block_earlywarning{{/str}}</th>{{/cancontact}}
                     </tr>
                 </thead>
                 <tbody>
                     {{#rows}}
-                    <tr class="block_atrisk-row block_atrisk-row-{{level}}" data-userid="{{userid}}" data-fullname="{{fullname}}">
+                    <tr class="block_earlywarning-row block_earlywarning-row-{{level}}" data-userid="{{userid}}" data-fullname="{{fullname}}">
                         <td>
-                            <div class="block_atrisk-student">
-                                <span class="block_atrisk-avatar">{{{userpicture}}}</span>
+                            <div class="block_earlywarning-student">
+                                <span class="block_earlywarning-avatar">{{{userpicture}}}</span>
                                 <span>
-                                    <a class="block_atrisk-name" href="{{profileurl}}">{{fullname}}</a>
-                                    <span class="block_atrisk-email">{{email}}</span>
+                                    <a class="block_earlywarning-name" href="{{profileurl}}">{{fullname}}</a>
+                                    <span class="block_earlywarning-email">{{email}}</span>
                                 </span>
                             </div>
                         </td>
                         <td>
-                            {{> block_atrisk/level_badge}}
-                            <div class="block_atrisk-scorebar block_atrisk-scorebar-{{level}}" aria-hidden="true"><span style="width: {{score}}%"></span></div>
+                            {{> block_earlywarning/level_badge}}
+                            <div class="block_earlywarning-scorebar block_earlywarning-scorebar-{{level}}" aria-hidden="true"><span style="width: {{score}}%"></span></div>
                         </td>
-                        <td class="block_atrisk-reasons">
-                            {{#reasons}}{{> block_atrisk/reason_chip}}{{/reasons}}
-                            {{^hasreasons}}<span class="block_atrisk-ok"><i class="fa-solid fa-check" aria-hidden="true"></i>{{#str}}level_low, block_atrisk{{/str}}</span>{{/hasreasons}}
+                        <td class="block_earlywarning-reasons">
+                            {{#reasons}}{{> block_earlywarning/reason_chip}}{{/reasons}}
+                            {{^hasreasons}}<span class="block_earlywarning-ok"><i class="fa-solid fa-check" aria-hidden="true"></i>{{#str}}level_low, block_earlywarning{{/str}}</span>{{/hasreasons}}
                         </td>
                         <td>{{{sparkline}}}</td>
                         <td>
-                            <span class="block_atrisk-lastaccess">{{lastaccess}}</span>
-                            {{#lastaccessago}}<span class="block_atrisk-ago">{{lastaccessago}}</span>{{/lastaccessago}}
-                            <span class="block_atrisk-contacted" data-region="lastcontact" {{^lastcontact}}hidden{{/lastcontact}}>
-                                <i class="fa-solid fa-user-check" aria-hidden="true"></i><span data-region="lastcontact-text">{{#str}}contacted, block_atrisk, {{lastcontact}}{{/str}}</span>
+                            <span class="block_earlywarning-lastaccess">{{lastaccess}}</span>
+                            {{#lastaccessago}}<span class="block_earlywarning-ago">{{lastaccessago}}</span>{{/lastaccessago}}
+                            <span class="block_earlywarning-contacted" data-region="lastcontact" {{^lastcontact}}hidden{{/lastcontact}}>
+                                <i class="fa-solid fa-user-check" aria-hidden="true"></i><span data-region="lastcontact-text">{{#str}}contacted, block_earlywarning, {{lastcontact}}{{/str}}</span>
                             </span>
                         </td>
                         {{#cancontact}}
                         <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-primary" data-action="nudge" data-nudgetext="{{nudgetext}}">
-                                <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>{{#str}}nudge, block_atrisk{{/str}}
+                                <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>{{#str}}nudge, block_earlywarning{{/str}}
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="contact" title="{{#str}}markcontacted, block_atrisk{{/str}}">
-                                <i class="fa-solid fa-user-check" aria-hidden="true"></i><span class="visually-hidden">{{#str}}markcontacted, block_atrisk{{/str}}</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="contact" title="{{#str}}markcontacted, block_earlywarning{{/str}}">
+                                <i class="fa-solid fa-user-check" aria-hidden="true"></i><span class="visually-hidden">{{#str}}markcontacted, block_earlywarning{{/str}}</span>
                             </button>
                         </td>
                         {{/cancontact}}
@@ -136,10 +136,10 @@
         </div>
         {{/hasrows}}
         {{^hasrows}}
-        <div class="block_atrisk-empty p-5">
+        <div class="block_earlywarning-empty p-5">
             <i class="fa-solid fa-seedling" aria-hidden="true"></i>
-            <p>{{#hasdata}}{{#str}}allclear, block_atrisk{{/str}}{{/hasdata}}{{^hasdata}}{{#str}}nodata, block_atrisk{{/str}}{{/hasdata}}</p>
-            {{^hasdata}}<a class="btn btn-primary" href="{{recomputeurl}}">{{#str}}computenow, block_atrisk{{/str}}</a>{{/hasdata}}
+            <p>{{#hasdata}}{{#str}}allclear, block_earlywarning{{/str}}{{/hasdata}}{{^hasdata}}{{#str}}nodata, block_earlywarning{{/str}}{{/hasdata}}</p>
+            {{^hasdata}}<a class="btn btn-primary" href="{{recomputeurl}}">{{#str}}computenow, block_earlywarning{{/str}}</a>{{/hasdata}}
         </div>
         {{/hasrows}}
     </div>

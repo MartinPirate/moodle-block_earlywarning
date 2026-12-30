@@ -17,7 +17,7 @@
 /**
  * Teacher dashboard: every student's risk score, why they were flagged and what to do.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,8 +26,8 @@
 require_once(is_file(__DIR__ . '/../../config.php') ? __DIR__ . '/../../config.php'
     : dirname($_SERVER['SCRIPT_FILENAME'], 3) . '/config.php');
 
-use block_atrisk\local\scorer;
-use block_atrisk\local\service;
+use block_earlywarning\local\scorer;
+use block_earlywarning\local\service;
 
 $courseid = required_param('courseid', PARAM_INT);
 $level = optional_param('level', '', PARAM_ALPHA);
@@ -39,9 +39,9 @@ $level = in_array($level, [scorer::LEVEL_HIGH, scorer::LEVEL_MEDIUM, scorer::LEV
 $course = get_course($courseid);
 require_login($course);
 $context = context_course::instance($course->id);
-require_capability('block/atrisk:view', $context);
+require_capability('block/earlywarning:view', $context);
 
-$url = new moodle_url('/blocks/atrisk/dashboard.php', ['courseid' => $course->id] + ($level ? ['level' => $level] : []));
+$url = new moodle_url('/blocks/earlywarning/dashboard.php', ['courseid' => $course->id] + ($level ? ['level' => $level] : []));
 $PAGE->set_url($url);
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('report');
@@ -49,31 +49,35 @@ $PAGE->set_pagelayout('report');
 if ($recompute) {
     require_sesskey();
     service::compute_course($course, service::course_config((int) $course->id));
-    redirect(new moodle_url('/blocks/atrisk/dashboard.php', ['courseid' => $course->id]),
-        get_string('recomputed', 'block_atrisk'), null, \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        new moodle_url('/blocks/earlywarning/dashboard.php', ['courseid' => $course->id]),
+        get_string('recomputed', 'block_earlywarning'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 if ($download === 'csv') {
     $rows = service::get_rows((int) $course->id, $level);
     $columns = [
-        'fullname' => get_string('student', 'block_atrisk'),
+        'fullname' => get_string('student', 'block_earlywarning'),
         'email' => get_string('email'),
-        'score' => get_string('score', 'block_atrisk'),
-        'level' => get_string('level', 'block_atrisk'),
-        'reasons' => get_string('why', 'block_atrisk'),
-        'lastaccess' => get_string('lastcourseaccess', 'block_atrisk'),
-        'activity' => get_string('weeklyactivity', 'block_atrisk'),
-        'lastcontact' => get_string('lastcontact', 'block_atrisk'),
+        'score' => get_string('score', 'block_earlywarning'),
+        'level' => get_string('level', 'block_earlywarning'),
+        'reasons' => get_string('why', 'block_earlywarning'),
+        'lastaccess' => get_string('lastcourseaccess', 'block_earlywarning'),
+        'activity' => get_string('weeklyactivity', 'block_earlywarning'),
+        'lastcontact' => get_string('lastcontact', 'block_earlywarning'),
     ];
     $iterator = new ArrayIterator($rows);
     $filename = clean_filename('at-risk-' . $course->shortname . '-' . userdate(time(), '%Y-%m-%d', 99, false));
-    \core\dataformat::download_data($filename, 'csv', $columns, $iterator, function($row) {
+    \core\dataformat::download_data($filename, 'csv', $columns, $iterator, function ($row) {
         $signals = json_decode($row->signals ?? '{}', true) ?: [];
         return [
             'fullname' => fullname($row),
             'email' => $row->email,
             'score' => $row->score,
-            'level' => get_string('level_' . $row->level, 'block_atrisk'),
+            'level' => get_string('level_' . $row->level, 'block_earlywarning'),
             'reasons' => implode('; ', service::reason_texts($row)),
             'lastaccess' => !empty($signals['lastaccess']) ? userdate($signals['lastaccess'], '%Y-%m-%d', 99, false) : '',
             'activity' => implode(' ', json_decode($row->activity ?? '[]', true) ?: []),
@@ -83,15 +87,15 @@ if ($download === 'csv') {
     die();
 }
 
-$cancontact = has_capability('block/atrisk:contact', $context);
-$title = get_string('dashboard', 'block_atrisk');
+$cancontact = has_capability('block/earlywarning:contact', $context);
+$title = get_string('dashboard', 'block_earlywarning');
 $PAGE->set_title($title . ': ' . format_string($course->shortname, true, ['context' => $context]));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
 $PAGE->navbar->add($title, $url);
 if ($cancontact) {
-    $PAGE->requires->js_call_amd('block_atrisk/actions', 'init', [(int) $course->id]);
+    $PAGE->requires->js_call_amd('block_earlywarning/actions', 'init', [(int) $course->id]);
 }
 
 echo $OUTPUT->header();
-echo $PAGE->get_renderer('block_atrisk')->render(new \block_atrisk\output\dashboard($course, $level, $cancontact));
+echo $PAGE->get_renderer('block_earlywarning')->render(new \block_earlywarning\output\dashboard($course, $level, $cancontact));
 echo $OUTPUT->footer();

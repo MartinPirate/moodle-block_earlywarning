@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * External functions for block_atrisk (used by the dashboard over AJAX).
+ * External functions for block_earlywarning (used by the dashboard over AJAX).
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,18 +25,18 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
-    'block_atrisk_send_nudge' => [
-        'classname' => '\block_atrisk\external\send_nudge',
+    'block_earlywarning_send_nudge' => [
+        'classname' => '\block_earlywarning\external\send_nudge',
         'description' => 'Send a check-in message to a student, as the current teacher.',
         'type' => 'write',
         'ajax' => true,
-        'capabilities' => 'block/atrisk:contact',
+        'capabilities' => 'block/earlywarning:contact',
     ],
-    'block_atrisk_mark_contacted' => [
-        'classname' => '\block_atrisk\external\mark_contacted',
+    'block_earlywarning_mark_contacted' => [
+        'classname' => '\block_earlywarning\external\mark_contacted',
         'description' => 'Log that a student was contacted, with a note.',
         'type' => 'write',
         'ajax' => true,
-        'capabilities' => 'block/atrisk:contact',
+        'capabilities' => 'block/earlywarning:contact',
     ],
 ];

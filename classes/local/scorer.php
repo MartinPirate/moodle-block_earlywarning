@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\local;
+namespace block_earlywarning\local;
 
 /**
  * Turns raw engagement signals into a 0-100 risk score, a level and a list of reasons.
@@ -25,12 +25,11 @@ namespace block_atrisk\local;
  * Each signal is first normalised to a 0..1 "severity", then the score is the
  * weighted mean of those severities scaled to 100. A weight of 0 switches a signal off.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class scorer {
-
     /** @var string Risk level: act now. */
     public const LEVEL_HIGH = 'high';
     /** @var string Risk level: keep an eye on. */
@@ -262,7 +261,7 @@ final class scorer {
             $reasons[array_key_last($reasons)]['weight'] = $value;
         }
         usort($reasons, fn($x, $y) => $y['weight'] <=> $x['weight']);
-        return array_map(function($r) {
+        return array_map(function ($r) {
             unset($r['weight']);
             return $r;
         }, $reasons);
@@ -275,7 +274,7 @@ final class scorer {
      * @return string
      */
     public static function reason_text(array $reason): string {
-        return get_string('reason_' . $reason['code'], 'block_atrisk', (object) ($reason['a'] ?? []));
+        return get_string('reason_' . $reason['code'], 'block_earlywarning', (object) ($reason['a'] ?? []));
     }
 
     /**

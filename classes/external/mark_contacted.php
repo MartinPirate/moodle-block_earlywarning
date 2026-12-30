@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\external;
+namespace block_earlywarning\external;
 
-use block_atrisk\local\service;
+use block_earlywarning\local\service;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
@@ -25,12 +25,11 @@ use core_external\external_value;
 /**
  * Log that a teacher contacted a student outside Moodle (call, email, in person).
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class mark_contacted extends external_api {
-
     /**
      * Parameters.
      *
@@ -55,11 +54,13 @@ class mark_contacted extends external_api {
     public static function execute(int $courseid, int $userid, string $note = ''): array {
         global $USER;
         ['courseid' => $courseid, 'userid' => $userid, 'note' => $note] = self::validate_parameters(
-            self::execute_parameters(), ['courseid' => $courseid, 'userid' => $userid, 'note' => $note]);
+            self::execute_parameters(),
+            ['courseid' => $courseid, 'userid' => $userid, 'note' => $note]
+        );
 
         $context = \context_course::instance($courseid);
         self::validate_context($context);
-        require_capability('block/atrisk:contact', $context);
+        require_capability('block/earlywarning:contact', $context);
         if (!service::is_scored_student($courseid, $userid)) {
             throw new \invalid_parameter_exception('Not a student of this course');
         }

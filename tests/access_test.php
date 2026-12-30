@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk;
+namespace block_earlywarning;
 
-use block_atrisk\external\mark_contacted;
-use block_atrisk\external\send_nudge;
-use block_atrisk\local\service;
+use block_earlywarning\external\mark_contacted;
+use block_earlywarning\external\send_nudge;
+use block_earlywarning\local\service;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -29,15 +29,15 @@ require_once(__DIR__ . '/fixtures/course_builder.php');
 /**
  * Only teachers of a course see or act on its students.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\external\send_nudge::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\external\mark_contacted::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\external\send_nudge::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\external\mark_contacted::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning::class)]
 final class access_test extends \externallib_advanced_testcase {
-    use \block_atrisk\tests\course_builder;
+    use \block_earlywarning\tests\course_builder;
 
     /** @var \stdClass */
     private \stdClass $coursea;
@@ -67,11 +67,11 @@ final class access_test extends \externallib_advanced_testcase {
     public function test_capabilities_follow_course_enrolment(): void {
         $contexta = \context_course::instance($this->coursea->id);
         $contextb = \context_course::instance($this->courseb->id);
-        $this->assertTrue(has_capability('block/atrisk:view', $contexta, $this->teachera));
-        $this->assertTrue(has_capability('block/atrisk:contact', $contexta, $this->teachera));
-        $this->assertFalse(has_capability('block/atrisk:view', $contextb, $this->teachera));
-        $this->assertFalse(has_capability('block/atrisk:contact', $contextb, $this->teachera));
-        $this->assertFalse(has_capability('block/atrisk:view', $contexta, $this->studenta), 'students never see scores');
+        $this->assertTrue(has_capability('block/earlywarning:view', $contexta, $this->teachera));
+        $this->assertTrue(has_capability('block/earlywarning:contact', $contexta, $this->teachera));
+        $this->assertFalse(has_capability('block/earlywarning:view', $contextb, $this->teachera));
+        $this->assertFalse(has_capability('block/earlywarning:contact', $contextb, $this->teachera));
+        $this->assertFalse(has_capability('block/earlywarning:view', $contexta, $this->studenta), 'students never see scores');
     }
 
     public function test_teacher_of_a_cannot_nudge_in_b(): void {
@@ -102,7 +102,7 @@ final class access_test extends \externallib_advanced_testcase {
         $this->setUser($this->studenta);
         $page = new \moodle_page();
         $page->set_course($this->coursea);
-        $block = block_instance('atrisk');
+        $block = block_instance('earlywarning');
         $block->page = $page;
         $this->assertSame('', $block->get_content()->text);
     }
@@ -112,8 +112,8 @@ final class access_test extends \externallib_advanced_testcase {
         $page = new \moodle_page();
         $page->set_url('/course/view.php', ['id' => $this->coursea->id]);
         $page->set_course($this->coursea);
-        $block = block_instance('atrisk');
+        $block = block_instance('earlywarning');
         $block->page = $page;
-        $this->assertStringContainsString('block_atrisk-summary', $block->get_content()->text);
+        $this->assertStringContainsString('block_earlywarning-summary', $block->get_content()->text);
     }
 }

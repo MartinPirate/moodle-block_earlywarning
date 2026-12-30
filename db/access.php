@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Capabilities for block_atrisk.
+ * Capabilities for block_earlywarning.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-    'block/atrisk:addinstance' => [
+    'block/earlywarning:addinstance' => [
         'riskbitmask' => RISK_SPAM | RISK_XSS,
         'captype' => 'write',
         'contextlevel' => CONTEXT_BLOCK,
@@ -36,7 +36,7 @@ $capabilities = [
         'clonepermissionsfrom' => 'moodle/site:manageblocks',
     ],
     // See the dashboard and student risk data for a course.
-    'block/atrisk:view' => [
+    'block/earlywarning:view' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
@@ -47,7 +47,7 @@ $capabilities = [
         ],
     ],
     // Send nudges and log contact notes.
-    'block/atrisk:contact' => [
+    'block/earlywarning:contact' => [
         'riskbitmask' => RISK_SPAM | RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
@@ -58,7 +58,7 @@ $capabilities = [
         ],
     ],
     // Receive the weekly digest for a course.
-    'block/atrisk:receivedigest' => [
+    'block/earlywarning:receivedigest' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [

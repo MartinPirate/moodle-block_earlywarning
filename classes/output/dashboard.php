@@ -14,21 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\output;
+namespace block_earlywarning\output;
 
-use block_atrisk\local\nudge;
-use block_atrisk\local\scorer;
-use block_atrisk\local\service;
+use block_earlywarning\local\nudge;
+use block_earlywarning\local\scorer;
+use block_earlywarning\local\service;
 
 /**
  * The full teacher dashboard.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dashboard implements \renderable, \templatable {
-
     /**
      * Constructor.
      *
@@ -36,7 +35,14 @@ class dashboard implements \renderable, \templatable {
      * @param string|null $level Filter.
      * @param bool $cancontact
      */
-    public function __construct(private \stdClass $course, private ?string $level, private bool $cancontact) {
+    public function __construct(
+        /** @var \stdClass Course record. */
+        private \stdClass $course,
+        /** @var string|null Risk level filter. */
+        private ?string $level,
+        /** @var bool Whether the viewer may contact students. */
+        private bool $cancontact,
+    ) {
     }
 
     /**
@@ -55,13 +61,13 @@ class dashboard implements \renderable, \templatable {
             $data['nudgetext'] = nudge::default_text($this->course, $row, $USER);
             $rows[] = $data;
         }
-        $base = new \moodle_url('/blocks/atrisk/dashboard.php', ['courseid' => $courseid]);
+        $base = new \moodle_url('/blocks/earlywarning/dashboard.php', ['courseid' => $courseid]);
         $filters = [];
         foreach ([null, scorer::LEVEL_HIGH, scorer::LEVEL_MEDIUM, scorer::LEVEL_LOW] as $lvl) {
             $url = new \moodle_url($base, $lvl ? ['level' => $lvl] : []);
             $filters[] = [
                 'url' => $url->out(false),
-                'label' => $lvl ? get_string('level_' . $lvl, 'block_atrisk') : get_string('all'),
+                'label' => $lvl ? get_string('level_' . $lvl, 'block_earlywarning') : get_string('all'),
                 'count' => $lvl ? $counts[$lvl] : array_sum($counts),
                 'active' => $this->level === $lvl,
                 'level' => $lvl ?? 'all',
@@ -74,7 +80,7 @@ class dashboard implements \renderable, \templatable {
         $maxweight = max(1, ...array_map(fn($s) => (int) $config['w_' . $s], scorer::SIGNALS));
         foreach (scorer::SIGNALS as $signal) {
             $weight = (int) $config['w_' . $signal];
-            $weights[] = ['name' => get_string('signal_' . $signal, 'block_atrisk'), 'weight' => $weight,
+            $weights[] = ['name' => get_string('signal_' . $signal, 'block_earlywarning'), 'weight' => $weight,
                 'barpct' => (int) round(100 * $weight / $maxweight)];
         }
         return [
@@ -92,7 +98,10 @@ class dashboard implements \renderable, \templatable {
             'filters' => $filters,
             'cancontact' => $this->cancontact,
             'computed' => $computed ? userdate($computed, get_string('strftimedatetimeshort')) : get_string('never'),
-            'csvurl' => (new \moodle_url($base, ['download' => 'csv'] + ($this->level ? ['level' => $this->level] : [])))->out(false),
+            'csvurl' => (new \moodle_url(
+                $base,
+                ['download' => 'csv'] + ($this->level ? ['level' => $this->level] : [])
+            ))->out(false),
             'recomputeurl' => (new \moodle_url($base, ['recompute' => 1, 'sesskey' => sesskey()]))->out(false),
             'weights' => $weights,
             'thresholdhigh' => (int) $config['threshold_high'],

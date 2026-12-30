@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk;
+namespace block_earlywarning;
 
-use block_atrisk\external\mark_contacted;
-use block_atrisk\external\send_nudge;
-use block_atrisk\local\nudge;
-use block_atrisk\local\service;
+use block_earlywarning\external\mark_contacted;
+use block_earlywarning\external\send_nudge;
+use block_earlywarning\local\nudge;
+use block_earlywarning\local\service;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,15 +30,15 @@ require_once(__DIR__ . '/fixtures/course_builder.php');
 /**
  * "Send nudge" and "Mark as contacted".
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\local\nudge::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\external\send_nudge::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\external\mark_contacted::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\local\nudge::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\external\send_nudge::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\external\mark_contacted::class)]
 final class nudge_test extends \externallib_advanced_testcase {
-    use \block_atrisk\tests\course_builder;
+    use \block_earlywarning\tests\course_builder;
 
     public function test_nudge_sends_message_as_teacher_and_logs_contact(): void {
         global $DB;
@@ -64,11 +64,11 @@ final class nudge_test extends \externallib_advanced_testcase {
         $this->assertCount(1, $messages);
         $this->assertEquals($teacher->id, $messages[0]->useridfrom);
         $this->assertEquals($student->id, $messages[0]->useridto);
-        $this->assertSame('block_atrisk', $messages[0]->component);
+        $this->assertSame('block_earlywarning', $messages[0]->component);
         $this->assertSame('nudge', $messages[0]->eventtype);
         $this->assertStringContainsString('edited by the teacher', $messages[0]->fullmessage);
 
-        $log = $DB->get_records('block_atrisk_contacts', ['courseid' => $course->id, 'userid' => $student->id]);
+        $log = $DB->get_records('block_earlywarning_contacts', ['courseid' => $course->id, 'userid' => $student->id]);
         $this->assertCount(1, $log);
         $entry = reset($log);
         $this->assertSame('nudge', $entry->type);
@@ -106,7 +106,7 @@ final class nudge_test extends \externallib_advanced_testcase {
 
         $result = mark_contacted::execute($course->id, $student->id, 'Phoned, back on track next week');
         $this->assertTrue($result['success']);
-        $entry = $DB->get_record('block_atrisk_contacts', ['userid' => $student->id], '*', MUST_EXIST);
+        $entry = $DB->get_record('block_earlywarning_contacts', ['userid' => $student->id], '*', MUST_EXIST);
         $this->assertSame('note', $entry->type);
         $this->assertSame('Phoned, back on track next week', $entry->note);
     }

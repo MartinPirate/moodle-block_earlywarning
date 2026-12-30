@@ -15,17 +15,18 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Version details for block_atrisk.
+ * Version details for block_earlywarning.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'block_atrisk';
+$plugin->component = 'block_earlywarning';
 $plugin->version   = 2026123000;
 $plugin->requires  = 2025041400; // Moodle 5.0.
+$plugin->supported = [500, 500];
 $plugin->maturity  = MATURITY_BETA;
 $plugin->release   = '0.1.0';

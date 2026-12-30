@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\local;
+namespace block_earlywarning\local;
 
 /**
  * Builds and sends the teacher-to-student check-in message.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class nudge {
-
     /**
      * The editable default text shown in the nudge modal.
      *
@@ -34,7 +33,7 @@ final class nudge {
      * @return string
      */
     public static function default_text(\stdClass $course, \stdClass $student, \stdClass $teacher): string {
-        return get_string('nudge_template', 'block_atrisk', (object) [
+        return get_string('nudge_template', 'block_earlywarning', (object) [
             'firstname' => $student->firstname,
             'coursename' => format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
             'teacher' => fullname($teacher),
@@ -58,12 +57,12 @@ final class nudge {
         $coursename = format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]);
 
         $message = new \core\message\message();
-        $message->component = 'block_atrisk';
+        $message->component = 'block_earlywarning';
         $message->name = 'nudge';
         $message->userfrom = $teacher;
         $message->userto = $student;
         $message->courseid = $course->id;
-        $message->subject = get_string('nudge_subject', 'block_atrisk', $coursename);
+        $message->subject = get_string('nudge_subject', 'block_earlywarning', $coursename);
         $message->fullmessage = $text;
         $message->fullmessageformat = FORMAT_PLAIN;
         $message->fullmessagehtml = text_to_html(s($text), false, false, true);

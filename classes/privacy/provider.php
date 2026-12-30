@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\privacy;
+namespace block_earlywarning\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
@@ -28,15 +28,14 @@ use core_privacy\local\request\writer;
  * Privacy provider: cached risk scores (about students) and contact notes (about
  * students, written by teachers), both stored per course.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\core_userlist_provider,
-        \core_privacy\local\request\plugin\provider {
-
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Describe what we store.
      *
@@ -44,7 +43,7 @@ class provider implements
      * @return collection
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_database_table('block_atrisk_scores', [
+        $collection->add_database_table('block_earlywarning_scores', [
             'courseid' => 'privacy:metadata:scores:courseid',
             'userid' => 'privacy:metadata:scores:userid',
             'score' => 'privacy:metadata:scores:score',
@@ -54,7 +53,7 @@ class provider implements
             'activity' => 'privacy:metadata:scores:activity',
             'timecomputed' => 'privacy:metadata:scores:timecomputed',
         ], 'privacy:metadata:scores');
-        $collection->add_database_table('block_atrisk_contacts', [
+        $collection->add_database_table('block_earlywarning_contacts', [
             'courseid' => 'privacy:metadata:contacts:courseid',
             'userid' => 'privacy:metadata:contacts:userid',
             'teacherid' => 'privacy:metadata:contacts:teacherid',
@@ -76,11 +75,11 @@ class provider implements
         $contextlist = new contextlist();
         $params = ['level' => CONTEXT_COURSE, 'userid' => $userid];
         $contextlist->add_from_sql("SELECT ctx.id FROM {context} ctx
-                                      JOIN {block_atrisk_scores} s ON s.courseid = ctx.instanceid
+                                      JOIN {block_earlywarning_scores} s ON s.courseid = ctx.instanceid
                                      WHERE ctx.contextlevel = :level AND s.userid = :userid", $params);
         $params += ['userid2' => $userid];
         $contextlist->add_from_sql("SELECT ctx.id FROM {context} ctx
-                                      JOIN {block_atrisk_contacts} c ON c.courseid = ctx.instanceid
+                                      JOIN {block_earlywarning_contacts} c ON c.courseid = ctx.instanceid
                                      WHERE ctx.contextlevel = :level AND (c.userid = :userid OR c.teacherid = :userid2)", $params);
         return $contextlist;
     }
@@ -96,9 +95,13 @@ class provider implements
             return;
         }
         $params = ['courseid' => $context->instanceid];
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {block_atrisk_scores} WHERE courseid = :courseid', $params);
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {block_atrisk_contacts} WHERE courseid = :courseid', $params);
-        $userlist->add_from_sql('teacherid', 'SELECT teacherid FROM {block_atrisk_contacts} WHERE courseid = :courseid', $params);
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {block_earlywarning_scores} WHERE courseid = :courseid', $params);
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {block_earlywarning_contacts} WHERE courseid = :courseid', $params);
+        $userlist->add_from_sql(
+            'teacherid',
+            'SELECT teacherid FROM {block_earlywarning_contacts} WHERE courseid = :courseid',
+            $params
+        );
     }
 
     /**
@@ -114,10 +117,11 @@ class provider implements
                 continue;
             }
             $courseid = $context->instanceid;
-            $subcontext = [get_string('pluginname', 'block_atrisk')];
-            $score = $DB->get_record('block_atrisk_scores', ['courseid' => $courseid, 'userid' => $userid]);
+            $subcontext = [get_string('pluginname', 'block_earlywarning')];
+            $score = $DB->get_record('block_earlywarning_scores', ['courseid' => $courseid, 'userid' => $userid]);
             if ($score) {
-                writer::with_context($context)->export_data(array_merge($subcontext, [get_string('privacy:path:score', 'block_atrisk')]),
+                writer::with_context($context)->export_data(
+                    array_merge($subcontext, [get_string('privacy:path:score', 'block_earlywarning')]),
                     (object) [
                         'score' => $score->score,
                         'level' => $score->level,
@@ -125,11 +129,16 @@ class provider implements
                         'reasons' => json_decode($score->reasons),
                         'activity' => json_decode($score->activity),
                         'timecomputed' => transform::datetime($score->timecomputed),
-                    ]);
+                    ]
+                );
             }
             $select = 'courseid = :courseid AND (userid = :userid OR teacherid = :teacherid)';
-            $contacts = $DB->get_records_select('block_atrisk_contacts', $select,
-                ['courseid' => $courseid, 'userid' => $userid, 'teacherid' => $userid], 'timecreated ASC');
+            $contacts = $DB->get_records_select(
+                'block_earlywarning_contacts',
+                $select,
+                ['courseid' => $courseid, 'userid' => $userid, 'teacherid' => $userid],
+                'timecreated ASC'
+            );
             if ($contacts) {
                 $data = array_values(array_map(fn($c) => (object) [
                     'about_you' => transform::yesno($c->userid == $userid),
@@ -138,8 +147,10 @@ class provider implements
                     'note' => $c->note,
                     'timecreated' => transform::datetime($c->timecreated),
                 ], $contacts));
-                writer::with_context($context)->export_data(array_merge($subcontext, [get_string('privacy:path:contacts', 'block_atrisk')]),
-                    (object) ['contacts' => $data]);
+                writer::with_context($context)->export_data(
+                    array_merge($subcontext, [get_string('privacy:path:contacts', 'block_earlywarning')]),
+                    (object) ['contacts' => $data]
+                );
             }
         }
     }
@@ -154,8 +165,8 @@ class provider implements
         if (!$context instanceof \context_course) {
             return;
         }
-        $DB->delete_records('block_atrisk_scores', ['courseid' => $context->instanceid]);
-        $DB->delete_records('block_atrisk_contacts', ['courseid' => $context->instanceid]);
+        $DB->delete_records('block_earlywarning_scores', ['courseid' => $context->instanceid]);
+        $DB->delete_records('block_earlywarning_contacts', ['courseid' => $context->instanceid]);
     }
 
     /**
@@ -196,8 +207,11 @@ class provider implements
         [$in, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         [$in2, $params2] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 't');
         $params['courseid'] = $courseid;
-        $DB->delete_records_select('block_atrisk_scores', "courseid = :courseid AND userid $in", $params);
-        $DB->delete_records_select('block_atrisk_contacts', "courseid = :courseid AND (userid $in OR teacherid $in2)",
-            $params + $params2);
+        $DB->delete_records_select('block_earlywarning_scores', "courseid = :courseid AND userid $in", $params);
+        $DB->delete_records_select(
+            'block_earlywarning_contacts',
+            "courseid = :courseid AND (userid $in OR teacherid $in2)",
+            $params + $params2
+        );
     }
 }

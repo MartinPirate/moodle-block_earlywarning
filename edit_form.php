@@ -17,38 +17,60 @@
 /**
  * Per-course settings: signal weights and level thresholds.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class block_atrisk_edit_form extends block_edit_form {
-
+class block_earlywarning_edit_form extends block_edit_form {
     /**
      * Fields.
      *
      * @param MoodleQuickForm $mform
      */
     protected function specific_definition($mform) {
-        $defaults = \block_atrisk\local\scorer::defaults();
+        $defaults = \block_earlywarning\local\scorer::defaults();
 
-        $mform->addElement('header', 'atrisk_weights', get_string('config_weights', 'block_atrisk'));
-        $mform->addElement('html', '<div class="alert alert-info block_atrisk-formhelp">'
-            . get_string('config_weights_desc', 'block_atrisk') . '</div>');
+        $mform->addElement('header', 'earlywarning_weights', get_string('config_weights', 'block_earlywarning'));
+        $mform->addElement('html', '<div class="alert alert-info block_earlywarning-formhelp">'
+            . get_string('config_weights_desc', 'block_earlywarning') . '</div>');
         foreach (['inactivity', 'assignments', 'quizzes', 'grades', 'progress'] as $signal) {
-            $this->add_number($mform, 'w_' . $signal, get_string('signal_' . $signal, 'block_atrisk'), $defaults['w_' . $signal], 0, 100);
+            $this->add_number(
+                $mform,
+                'w_' . $signal,
+                get_string('signal_' . $signal, 'block_earlywarning'),
+                $defaults['w_' . $signal],
+                0,
+                100
+            );
         }
 
-        $mform->addElement('header', 'atrisk_thresholds', get_string('config_thresholds', 'block_atrisk'));
-        $this->add_number($mform, 'threshold_high', get_string('config_threshold_high', 'block_atrisk'), $defaults['threshold_high'], 1, 100);
-        $this->add_number($mform, 'threshold_medium', get_string('config_threshold_medium', 'block_atrisk'), $defaults['threshold_medium'], 1, 100);
+        $mform->addElement('header', 'earlywarning_thresholds', get_string('config_thresholds', 'block_earlywarning'));
+        $this->add_number(
+            $mform,
+            'threshold_high',
+            get_string('config_threshold_high', 'block_earlywarning'),
+            $defaults['threshold_high'],
+            1,
+            100
+        );
+        $this->add_number(
+            $mform,
+            'threshold_medium',
+            get_string('config_threshold_medium', 'block_earlywarning'),
+            $defaults['threshold_medium'],
+            1,
+            100
+        );
 
-        $mform->addElement('header', 'atrisk_tuning', get_string('config_tuning', 'block_atrisk'));
-        foreach (['inactivity_grace', 'inactivity_critical', 'assignments_cap', 'quizzes_cap', 'grades_gap_cap', 'progress_gap_cap'] as $key) {
-            $this->add_number($mform, $key, get_string('config_' . $key, 'block_atrisk'), $defaults[$key], 0, 365);
-            $mform->addHelpButton('config_' . $key, 'config_' . $key, 'block_atrisk');
+        $mform->addElement('header', 'earlywarning_tuning', get_string('config_tuning', 'block_earlywarning'));
+        $tuningkeys = ['inactivity_grace', 'inactivity_critical', 'assignments_cap', 'quizzes_cap', 'grades_gap_cap',
+            'progress_gap_cap'];
+        foreach ($tuningkeys as $key) {
+            $this->add_number($mform, $key, get_string('config_' . $key, 'block_earlywarning'), $defaults[$key], 0, 365);
+            $mform->addHelpButton('config_' . $key, 'config_' . $key, 'block_earlywarning');
         }
-        $mform->setExpanded('atrisk_thresholds', true);
-        $mform->setExpanded('atrisk_tuning', false);
+        $mform->setExpanded('earlywarning_thresholds', true);
+        $mform->setExpanded('earlywarning_tuning', false);
     }
 
     /**
@@ -66,8 +88,13 @@ class block_atrisk_edit_form extends block_edit_form {
         $mform->addElement('text', $name, $label, ['size' => 4, 'inputmode' => 'numeric']);
         $mform->setType($name, PARAM_INT);
         $mform->setDefault($name, (int) $default);
-        $mform->addRule($name, get_string('config_range', 'block_atrisk', (object) ['min' => $min, 'max' => $max]),
-            'regex', '/^\d{1,3}$/', 'client');
+        $mform->addRule(
+            $name,
+            get_string('config_range', 'block_earlywarning', (object) ['min' => $min, 'max' => $max]),
+            'regex',
+            '/^\d{1,3}$/',
+            'client'
+        );
     }
 
     /**
@@ -79,24 +106,26 @@ class block_atrisk_edit_form extends block_edit_form {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        foreach (['w_inactivity', 'w_assignments', 'w_quizzes', 'w_grades', 'w_progress', 'threshold_high', 'threshold_medium'] as $key) {
+        $numberkeys = ['w_inactivity', 'w_assignments', 'w_quizzes', 'w_grades', 'w_progress', 'threshold_high',
+            'threshold_medium'];
+        foreach ($numberkeys as $key) {
             $v = (int) ($data['config_' . $key] ?? 0);
             if ($v < 0 || $v > 100) {
-                $errors['config_' . $key] = get_string('config_range', 'block_atrisk', (object) ['min' => 0, 'max' => 100]);
+                $errors['config_' . $key] = get_string('config_range', 'block_earlywarning', (object) ['min' => 0, 'max' => 100]);
             }
         }
         if ((int) $data['config_threshold_medium'] >= (int) $data['config_threshold_high']) {
-            $errors['config_threshold_medium'] = get_string('config_threshold_order', 'block_atrisk');
+            $errors['config_threshold_medium'] = get_string('config_threshold_order', 'block_earlywarning');
         }
         $total = 0;
         foreach (['w_inactivity', 'w_assignments', 'w_quizzes', 'w_grades', 'w_progress'] as $key) {
             $total += (int) ($data['config_' . $key] ?? 0);
         }
         if ($total <= 0) {
-            $errors['config_w_inactivity'] = get_string('config_weights_zero', 'block_atrisk');
+            $errors['config_w_inactivity'] = get_string('config_weights_zero', 'block_earlywarning');
         }
         if ((int) $data['config_inactivity_critical'] <= (int) $data['config_inactivity_grace']) {
-            $errors['config_inactivity_critical'] = get_string('config_inactivity_order', 'block_atrisk');
+            $errors['config_inactivity_critical'] = get_string('config_inactivity_order', 'block_earlywarning');
         }
         return $errors;
     }

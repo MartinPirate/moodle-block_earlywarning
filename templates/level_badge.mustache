@@ -15,13 +15,13 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_atrisk/level_badge
+    @template block_earlywarning/level_badge
 
     Risk level pill with the score.
 
     Example context (json):
     { "level": "high", "levelname": "High risk", "score": 74 }
 }}
-<span class="block_atrisk-badge block_atrisk-badge-{{level}}" title="{{levelname}}">
-    <span class="block_atrisk-badge-dot" aria-hidden="true"></span>{{levelname}}<span class="block_atrisk-badge-score">{{score}}</span>
+<span class="block_earlywarning-badge block_earlywarning-badge-{{level}}" title="{{levelname}}">
+    <span class="block_earlywarning-badge-dot" aria-hidden="true"></span>{{levelname}}<span class="block_earlywarning-badge-score">{{score}}</span>
 </span>

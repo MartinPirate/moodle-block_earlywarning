@@ -14,20 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\output;
+namespace block_earlywarning\output;
 
-use block_atrisk\local\scorer;
-use block_atrisk\local\service;
+use block_earlywarning\local\scorer;
+use block_earlywarning\local\service;
 
 /**
  * What the block shows on the course page.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_summary implements \renderable, \templatable {
-
     /** @var int Students listed in the block. */
     private const TOP = 5;
 
@@ -36,7 +35,10 @@ class block_summary implements \renderable, \templatable {
      *
      * @param int $courseid
      */
-    public function __construct(private int $courseid) {
+    public function __construct(
+        /** @var int Course id. */
+        private int $courseid,
+    ) {
     }
 
     /**
@@ -66,10 +68,12 @@ class block_summary implements \renderable, \templatable {
             'total' => $total,
             'top' => $top,
             'hastop' => !empty($top),
-            'dashboardurl' => (new \moodle_url('/blocks/atrisk/dashboard.php', ['courseid' => $this->courseid]))->out(false),
-            'recomputeurl' => (new \moodle_url('/blocks/atrisk/dashboard.php',
-                ['courseid' => $this->courseid, 'recompute' => 1, 'sesskey' => sesskey()]))->out(false),
-            'cancontact' => has_capability('block/atrisk:contact', $context),
+            'dashboardurl' => (new \moodle_url('/blocks/earlywarning/dashboard.php', ['courseid' => $this->courseid]))->out(false),
+            'recomputeurl' => (new \moodle_url(
+                '/blocks/earlywarning/dashboard.php',
+                ['courseid' => $this->courseid, 'recompute' => 1, 'sesskey' => sesskey()]
+            ))->out(false),
+            'cancontact' => has_capability('block/earlywarning:contact', $context),
             'computed' => $computed ? userdate($computed, get_string('strftimedatetimeshort')) : '',
         ];
     }

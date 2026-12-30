@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * English strings for block_atrisk.
+ * English strings for block_earlywarning.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,10 +26,6 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['actions'] = 'Actions';
 $string['allclear'] = 'Nobody is flagged right now. Everyone is keeping pace.';
-$string['atrisk:addinstance'] = 'Add a new At-risk students block';
-$string['atrisk:contact'] = 'Send nudges and log contact with at-risk students';
-$string['atrisk:receivedigest'] = 'Receive the weekly at-risk digest';
-$string['atrisk:view'] = 'View the at-risk students dashboard';
 $string['cancel'] = 'Cancel';
 $string['computenow'] = 'Compute now';
 $string['config_assignments_cap'] = 'Missed assignments for full weight';
@@ -59,11 +55,15 @@ $string['contact_note_placeholder'] = 'e.g. Phoned, has a family emergency, will
 $string['contact_saved'] = 'Contact with {$a} logged.';
 $string['contact_title'] = 'Mark {$a} as contacted';
 $string['contacted'] = 'Contacted {$a}';
-$string['daysago'] = '{$a} days ago';
 $string['dashboard'] = 'At-risk students';
 $string['dashboard_intro'] = 'Scores combine course visits, missed assignments and quizzes, grades against the class average and completion pace. Updated nightly.';
+$string['daysago'] = '{$a} days ago';
 $string['digest_intro'] = '{$a->course}: {$a->high} students at high risk and {$a->medium} at medium risk this week.';
 $string['digest_subject'] = 'Weekly at-risk digest: {$a->course}';
+$string['earlywarning:addinstance'] = 'Add a new Early warning block';
+$string['earlywarning:contact'] = 'Send nudges and log contact with at-risk students';
+$string['earlywarning:receivedigest'] = 'Receive the weekly at-risk digest';
+$string['earlywarning:view'] = 'View the at-risk students dashboard';
 $string['exportcsv'] = 'Export CSV';
 $string['lastcomputed'] = 'Updated {$a}';
 $string['lastcontact'] = 'Last contact';
@@ -89,8 +89,8 @@ Best,
 {$a->teacher}';
 $string['nudge_title'] = 'Nudge {$a}';
 $string['opendashboard'] = 'Open dashboard';
-$string['pluginname'] = 'At-risk students';
 $string['pctofclass'] = '{$a}% of class';
+$string['pluginname'] = 'Early warning';
 $string['privacy:metadata:contacts'] = 'Log of teachers contacting students flagged as at risk.';
 $string['privacy:metadata:contacts:courseid'] = 'The course.';
 $string['privacy:metadata:contacts:note'] = 'The message sent or the note the teacher wrote.';

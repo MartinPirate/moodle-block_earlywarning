@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_atrisk/block
+    @template block_earlywarning/block
 
     Course page block: counts per level, top students to look at, link to the dashboard.
 
@@ -28,45 +28,45 @@
         "dashboardurl": "#", "recomputeurl": "#", "cancontact": true, "computed": "30/12/26, 02:14"
     }
 }}
-<div class="block_atrisk-summary">
+<div class="block_earlywarning-summary">
     {{#hasdata}}
-    <div class="block_atrisk-tiles">
-        <a class="block_atrisk-tile block_atrisk-tile-high" href="{{dashboardurl}}&amp;level=high">
-            <span class="block_atrisk-tile-num">{{high}}</span><span class="block_atrisk-tile-label">{{#str}}level_high, block_atrisk{{/str}}</span>
+    <div class="block_earlywarning-tiles">
+        <a class="block_earlywarning-tile block_earlywarning-tile-high" href="{{dashboardurl}}&amp;level=high">
+            <span class="block_earlywarning-tile-num">{{high}}</span><span class="block_earlywarning-tile-label">{{#str}}level_high, block_earlywarning{{/str}}</span>
         </a>
-        <a class="block_atrisk-tile block_atrisk-tile-medium" href="{{dashboardurl}}&amp;level=medium">
-            <span class="block_atrisk-tile-num">{{medium}}</span><span class="block_atrisk-tile-label">{{#str}}level_medium, block_atrisk{{/str}}</span>
+        <a class="block_earlywarning-tile block_earlywarning-tile-medium" href="{{dashboardurl}}&amp;level=medium">
+            <span class="block_earlywarning-tile-num">{{medium}}</span><span class="block_earlywarning-tile-label">{{#str}}level_medium, block_earlywarning{{/str}}</span>
         </a>
-        <a class="block_atrisk-tile block_atrisk-tile-low" href="{{dashboardurl}}&amp;level=low">
-            <span class="block_atrisk-tile-num">{{low}}</span><span class="block_atrisk-tile-label">{{#str}}level_low, block_atrisk{{/str}}</span>
+        <a class="block_earlywarning-tile block_earlywarning-tile-low" href="{{dashboardurl}}&amp;level=low">
+            <span class="block_earlywarning-tile-num">{{low}}</span><span class="block_earlywarning-tile-label">{{#str}}level_low, block_earlywarning{{/str}}</span>
         </a>
     </div>
     {{#hastop}}
-    <ul class="block_atrisk-toplist list-unstyled">
+    <ul class="block_earlywarning-toplist list-unstyled">
         {{#top}}
-        <li class="block_atrisk-topitem">
-            <span class="block_atrisk-avatar">{{{userpicture}}}</span>
-            <span class="block_atrisk-topbody">
-                <span class="block_atrisk-topname"><a href="{{profileurl}}">{{fullname}}</a>{{> block_atrisk/level_badge}}</span>
-                {{#topreason}}{{> block_atrisk/reason_chip}}{{/topreason}}
+        <li class="block_earlywarning-topitem">
+            <span class="block_earlywarning-avatar">{{{userpicture}}}</span>
+            <span class="block_earlywarning-topbody">
+                <span class="block_earlywarning-topname"><a href="{{profileurl}}">{{fullname}}</a>{{> block_earlywarning/level_badge}}</span>
+                {{#topreason}}{{> block_earlywarning/reason_chip}}{{/topreason}}
             </span>
         </li>
         {{/top}}
     </ul>
     {{/hastop}}
     {{^hastop}}
-    <p class="block_atrisk-allclear"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{#str}}allclear, block_atrisk{{/str}}</p>
+    <p class="block_earlywarning-allclear"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{#str}}allclear, block_earlywarning{{/str}}</p>
     {{/hastop}}
-    <a class="btn btn-primary w-100 block_atrisk-open" href="{{dashboardurl}}">
-        {{#str}}viewall, block_atrisk, {{total}}{{/str}}<i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+    <a class="btn btn-primary w-100 block_earlywarning-open" href="{{dashboardurl}}">
+        {{#str}}viewall, block_earlywarning, {{total}}{{/str}}<i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
     </a>
-    <div class="block_atrisk-meta">{{#str}}lastcomputed, block_atrisk, {{computed}}{{/str}}</div>
+    <div class="block_earlywarning-meta">{{#str}}lastcomputed, block_earlywarning, {{computed}}{{/str}}</div>
     {{/hasdata}}
     {{^hasdata}}
-    <div class="block_atrisk-empty">
+    <div class="block_earlywarning-empty">
         <i class="fa-solid fa-seedling" aria-hidden="true"></i>
-        <p>{{#str}}nodata, block_atrisk{{/str}}</p>
-        <a class="btn btn-outline-primary btn-sm" href="{{recomputeurl}}">{{#str}}computenow, block_atrisk{{/str}}</a>
+        <p>{{#str}}nodata, block_earlywarning{{/str}}</p>
+        <a class="btn btn-outline-primary btn-sm" href="{{recomputeurl}}">{{#str}}computenow, block_earlywarning{{/str}}</a>
     </div>
     {{/hasdata}}
 </div>

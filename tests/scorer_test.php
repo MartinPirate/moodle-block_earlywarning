@@ -14,20 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk;
+namespace block_earlywarning;
 
-use block_atrisk\local\scorer;
+use block_earlywarning\local\scorer;
 
 /**
  * Unit tests for the pure scoring function.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\local\scorer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\local\scorer::class)]
 final class scorer_test extends \basic_testcase {
-
     /**
      * Config with only one signal switched on.
      *
@@ -130,7 +129,7 @@ final class scorer_test extends \basic_testcase {
         $config = ['w_inactivity' => 30, 'w_assignments' => 10, 'w_quizzes' => 0, 'w_grades' => 0, 'w_progress' => 0,
             'assignments_cap' => 2];
         $signals = ['daysinactive' => 30, 'missedassign' => 1] + $this->healthy();
-        // (30 * 1 + 10 * 0.5) / 40 = 0.875.
+        // Expected: (30 * 1 + 10 * 0.5) / 40 = 0.875.
         $this->assertSame(88, (new scorer($config))->score($signals)['score']);
 
         // Doubling every weight changes nothing: weights are relative.

@@ -15,11 +15,11 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template block_atrisk/reason_chip
+    @template block_earlywarning/reason_chip
 
     One "why flagged" chip.
 
     Example context (json):
     { "text": "No login for 12 days", "icon": "fa-moon", "signal": "inactivity" }
 }}
-<span class="block_atrisk-chip block_atrisk-chip-{{signal}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i>{{text}}</span>
+<span class="block_earlywarning-chip block_earlywarning-chip-{{signal}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i>{{text}}</span>

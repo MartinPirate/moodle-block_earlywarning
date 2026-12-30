@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\tests;
+namespace block_earlywarning\tests;
 
 /**
  * Builds a course with the block, a teacher and students for the integration tests.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 trait course_builder {
-
     /**
      * Course with the at-risk block added to its page.
      *
@@ -34,7 +33,7 @@ trait course_builder {
     protected function create_course_with_block(array $config = []): \stdClass {
         $generator = $this->getDataGenerator();
         $course = $generator->create_course(['startdate' => time() - 30 * DAYSECS, 'enddate' => time() + 30 * DAYSECS]);
-        $generator->create_block('atrisk', [
+        $generator->create_block('earlywarning', [
             'parentcontextid' => \context_course::instance($course->id)->id,
             'pagetypepattern' => 'course-view-*',
             'configdata' => base64_encode(serialize((object) $config)),

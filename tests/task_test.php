@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk;
+namespace block_earlywarning;
 
-use block_atrisk\local\scorer;
-use block_atrisk\local\service;
+use block_earlywarning\local\scorer;
+use block_earlywarning\local\service;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -26,16 +26,16 @@ require_once(__DIR__ . '/fixtures/course_builder.php');
 /**
  * The scheduled tasks fill the cache table and send the digest.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\task\compute_scores::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\task\weekly_digest::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\local\signals::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\local\service::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\task\compute_scores::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\task\weekly_digest::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\local\signals::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\local\service::class)]
 final class task_test extends \advanced_testcase {
-    use \block_atrisk\tests\course_builder;
+    use \block_earlywarning\tests\course_builder;
 
     public function test_task_populates_scores_table(): void {
         global $DB;
@@ -63,13 +63,13 @@ final class task_test extends \advanced_testcase {
         // The ghost never opened the course in the 20 days since enrolling.
         $DB->execute('UPDATE {user_enrolments} SET timestart = ? WHERE userid = ?', [time() - 20 * DAYSECS, $ghost->id]);
 
-        $task = new \block_atrisk\task\compute_scores();
+        $task = new \block_earlywarning\task\compute_scores();
         ob_start();
         $task->execute();
         $output = ob_get_clean();
         $this->assertStringContainsString('scored 3 students', $output);
 
-        $rows = $DB->get_records('block_atrisk_scores', ['courseid' => $course->id], '', 'userid, score, level, reasons');
+        $rows = $DB->get_records('block_earlywarning_scores', ['courseid' => $course->id], '', 'userid, score, level, reasons');
         $this->assertCount(3, $rows, 'teachers are not scored');
         $this->assertArrayNotHasKey($teacher->id, $rows);
         $this->assertSame(scorer::LEVEL_LOW, $rows[$active->id]->level);
@@ -85,7 +85,7 @@ final class task_test extends \advanced_testcase {
         ob_start();
         $task->execute();
         ob_end_clean();
-        $this->assertSame(3, $DB->count_records('block_atrisk_scores', ['courseid' => $course->id]));
+        $this->assertSame(3, $DB->count_records('block_earlywarning_scores', ['courseid' => $course->id]));
     }
 
     public function test_unenrolled_students_are_removed_on_next_run(): void {
@@ -96,14 +96,18 @@ final class task_test extends \advanced_testcase {
         $student = $generator->create_and_enrol($course, 'student');
         $leaver = $generator->create_and_enrol($course, 'student');
         service::compute_course($course);
-        $this->assertSame(2, $DB->count_records('block_atrisk_scores', ['courseid' => $course->id]));
+        $this->assertSame(2, $DB->count_records('block_earlywarning_scores', ['courseid' => $course->id]));
 
         $enrol = enrol_get_plugin('manual');
         $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'manual']);
         $enrol->unenrol_user($instance, $leaver->id);
         service::compute_course($course);
-        $this->assertEquals([$student->id], array_keys($DB->get_records_menu('block_atrisk_scores',
-            ['courseid' => $course->id], '', 'userid, id')));
+        $this->assertEquals([$student->id], array_keys($DB->get_records_menu(
+            'block_earlywarning_scores',
+            ['courseid' => $course->id],
+            '',
+            'userid, id'
+        )));
     }
 
     public function test_courses_without_block_are_skipped_and_config_is_used(): void {
@@ -119,12 +123,12 @@ final class task_test extends \advanced_testcase {
         $this->set_last_access($student->id, $course->id, time() - 6 * DAYSECS);
 
         ob_start();
-        (new \block_atrisk\task\compute_scores())->execute();
+        (new \block_earlywarning\task\compute_scores())->execute();
         ob_end_clean();
 
-        $this->assertSame(0, $DB->count_records('block_atrisk_scores', ['courseid' => $plain->id]));
-        $row = $DB->get_record('block_atrisk_scores', ['courseid' => $course->id, 'userid' => $student->id]);
-        // (6 - 3) / 18 = 17.
+        $this->assertSame(0, $DB->count_records('block_earlywarning_scores', ['courseid' => $plain->id]));
+        $row = $DB->get_record('block_earlywarning_scores', ['courseid' => $course->id, 'userid' => $student->id]);
+        // Expected: (6 - 3) / 18 = 17.
         $this->assertEquals(17, $row->score);
         $this->assertSame(scorer::LEVEL_HIGH, $row->level);
     }
@@ -147,7 +151,7 @@ final class task_test extends \advanced_testcase {
             ]);
         }
         service::compute_course($course, null, $now);
-        $activity = json_decode($DB->get_field('block_atrisk_scores', 'activity', ['userid' => $student->id]), true);
+        $activity = json_decode($DB->get_field('block_earlywarning_scores', 'activity', ['userid' => $student->id]), true);
         $this->assertCount(8, $activity);
         $this->assertSame(3, $activity[7]);
         $this->assertSame(1, $activity[3]);
@@ -164,10 +168,10 @@ final class task_test extends \advanced_testcase {
         service::compute_course($course);
 
         $sink = $this->redirectMessages();
-        $this->assertSame(0, (new \block_atrisk\task\weekly_digest())->send_for_course($course), 'nobody flagged');
+        $this->assertSame(0, (new \block_earlywarning\task\weekly_digest())->send_for_course($course), 'nobody flagged');
         $this->set_last_access($student->id, $course->id, time() - 40 * DAYSECS);
         service::compute_course($course);
-        $this->assertSame(1, (new \block_atrisk\task\weekly_digest())->send_for_course($course));
+        $this->assertSame(1, (new \block_earlywarning\task\weekly_digest())->send_for_course($course));
         $messages = $sink->get_messages();
         $sink->close();
 

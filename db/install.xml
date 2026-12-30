@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="blocks/atrisk/db" VERSION="20261230" COMMENT="XMLDB file for Moodle blocks/atrisk"
+<XMLDB PATH="blocks/earlywarning/db" VERSION="20261230" COMMENT="XMLDB file for Moodle blocks/earlywarning"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="block_atrisk_scores" COMMENT="Cached per-student risk scores, rebuilt by the scheduled task">
+    <TABLE NAME="block_earlywarning_scores" COMMENT="Cached per-student risk scores, rebuilt by the scheduled task">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -25,7 +25,7 @@
         <INDEX NAME="courseuser" UNIQUE="true" FIELDS="courseid, userid"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="block_atrisk_contacts" COMMENT="Teacher follow-up log: nudges sent and manual contact notes">
+    <TABLE NAME="block_earlywarning_contacts" COMMENT="Teacher follow-up log: nudges sent and manual contact notes">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>

@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\output;
+namespace block_earlywarning\output;
 
 /**
- * Renderer for block_atrisk.
+ * Renderer for block_earlywarning.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class renderer extends \plugin_renderer_base {
-
     /**
      * Block content.
      *
@@ -32,7 +31,7 @@ class renderer extends \plugin_renderer_base {
      * @return string
      */
     protected function render_block_summary(block_summary $summary): string {
-        return $this->render_from_template('block_atrisk/block', $summary->export_for_template($this));
+        return $this->render_from_template('block_earlywarning/block', $summary->export_for_template($this));
     }
 
     /**
@@ -42,6 +41,6 @@ class renderer extends \plugin_renderer_base {
      * @return string
      */
     protected function render_dashboard(dashboard $dashboard): string {
-        return $this->render_from_template('block_atrisk/dashboard', $dashboard->export_for_template($this));
+        return $this->render_from_template('block_earlywarning/dashboard', $dashboard->export_for_template($this));
     }
 }

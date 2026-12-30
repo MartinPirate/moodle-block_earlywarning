@@ -19,7 +19,7 @@
  * Written as a plain AMD module so the plugin ships without a Node build step;
  * amd/build/actions.min.js is a copy of this file.
  *
- * @module     block_atrisk/actions
+ * @module     block_earlywarning/actions
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -53,7 +53,7 @@ define([
         if (!region) {
             return;
         }
-        getString('contacted', 'block_atrisk', date).then(function(text) {
+        getString('contacted', 'block_earlywarning', date).then(function(text) {
             region.querySelector('[data-region="lastcontact-text"]').textContent = text;
             region.hidden = false;
             return text;
@@ -108,15 +108,15 @@ define([
     var nudge = function(row, button) {
         var name = row.dataset.fullname;
         var userId = parseInt(row.dataset.userid, 10);
-        var avatar = row.querySelector('.block_atrisk-avatar');
-        var reasons = row.querySelector('.block_atrisk-reasons');
-        var body = Templates.render('block_atrisk/nudge_body', {
+        var avatar = row.querySelector('.block_earlywarning-avatar');
+        var reasons = row.querySelector('.block_earlywarning-reasons');
+        var body = Templates.render('block_earlywarning/nudge_body', {
             fullname: name,
             text: button.dataset.nudgetext,
             userpicture: avatar ? avatar.innerHTML : '',
             reasonshtml: reasons ? reasons.innerHTML : ''
         });
-        openModal(getString('nudge_title', 'block_atrisk', name), body, getString('nudge_send', 'block_atrisk'),
+        openModal(getString('nudge_title', 'block_earlywarning', name), body, getString('nudge_send', 'block_earlywarning'),
             function(root) {
                 var text = root.querySelector('textarea').value.trim();
                 if (!text) {
@@ -124,11 +124,11 @@ define([
                     return Promise.reject(new Error('Message is empty'));
                 }
                 return Ajax.call([{
-                    methodname: 'block_atrisk_send_nudge',
+                    methodname: 'block_earlywarning_send_nudge',
                     args: {courseid: courseId, userid: userId, message: text}
                 }])[0].then(function(result) {
                     markRow(row, result.lastcontact);
-                    return getString('nudge_sent', 'block_atrisk', name);
+                    return getString('nudge_sent', 'block_earlywarning', name);
                 }).then(function(msg) {
                     (Toast.add || Toast.default.add)(msg, {type: 'success'});
                     return msg;
@@ -144,16 +144,16 @@ define([
     var contact = function(row) {
         var name = row.dataset.fullname;
         var userId = parseInt(row.dataset.userid, 10);
-        openModal(getString('contact_title', 'block_atrisk', name),
-            Templates.render('block_atrisk/contact_body', {fullname: name}),
-            getString('markcontacted', 'block_atrisk'),
+        openModal(getString('contact_title', 'block_earlywarning', name),
+            Templates.render('block_earlywarning/contact_body', {fullname: name}),
+            getString('markcontacted', 'block_earlywarning'),
             function(root) {
                 return Ajax.call([{
-                    methodname: 'block_atrisk_mark_contacted',
+                    methodname: 'block_earlywarning_mark_contacted',
                     args: {courseid: courseId, userid: userId, note: root.querySelector('textarea').value}
                 }])[0].then(function(result) {
                     markRow(row, result.lastcontact);
-                    return getString('contact_saved', 'block_atrisk', name);
+                    return getString('contact_saved', 'block_earlywarning', name);
                 }).then(function(msg) {
                     (Toast.add || Toast.default.add)(msg, {type: 'success'});
                     return msg;
@@ -169,7 +169,7 @@ define([
          */
         init: function(id) {
             courseId = id;
-            var root = document.querySelector('.block_atrisk-dashboard');
+            var root = document.querySelector('.block_earlywarning-dashboard');
             if (!root) {
                 return;
             }

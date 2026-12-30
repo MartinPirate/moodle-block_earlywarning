@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\privacy;
+namespace block_earlywarning\privacy;
 
-use block_atrisk\local\service;
+use block_earlywarning\local\service;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
@@ -30,13 +30,13 @@ require_once(__DIR__ . '/../fixtures/course_builder.php');
 /**
  * Privacy provider tests.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\block_atrisk\privacy\provider::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_earlywarning\privacy\provider::class)]
 final class provider_test extends provider_testcase {
-    use \block_atrisk\tests\course_builder;
+    use \block_earlywarning\tests\course_builder;
 
     /** @var \stdClass */
     private \stdClass $course;
@@ -61,10 +61,10 @@ final class provider_test extends provider_testcase {
     }
 
     public function test_metadata(): void {
-        $collection = provider::get_metadata(new \core_privacy\local\metadata\collection('block_atrisk'));
+        $collection = provider::get_metadata(new \core_privacy\local\metadata\collection('block_earlywarning'));
         $names = array_map(fn($item) => $item->get_name(), $collection->get_collection());
-        $this->assertContains('block_atrisk_scores', $names);
-        $this->assertContains('block_atrisk_contacts', $names);
+        $this->assertContains('block_earlywarning_scores', $names);
+        $this->assertContains('block_earlywarning_contacts', $names);
         $this->assertContains('core_message', $names);
     }
 
@@ -78,7 +78,7 @@ final class provider_test extends provider_testcase {
 
     public function test_users_in_context(): void {
         $context = \context_course::instance($this->course->id);
-        $userlist = new userlist($context, 'block_atrisk');
+        $userlist = new userlist($context, 'block_earlywarning');
         provider::get_users_in_context($userlist);
         $ids = $userlist->get_userids();
         sort($ids);
@@ -89,12 +89,18 @@ final class provider_test extends provider_testcase {
 
     public function test_export_student_data(): void {
         $context = \context_course::instance($this->course->id);
-        $this->export_context_data_for_user($this->student->id, $context, 'block_atrisk');
+        $this->export_context_data_for_user($this->student->id, $context, 'block_earlywarning');
         $writer = writer::with_context($context);
         $this->assertTrue($writer->has_any_data());
-        $score = $writer->get_data([get_string('pluginname', 'block_atrisk'), get_string('privacy:path:score', 'block_atrisk')]);
+        $score = $writer->get_data([
+            get_string('pluginname', 'block_earlywarning'),
+            get_string('privacy:path:score', 'block_earlywarning'),
+        ]);
         $this->assertTrue(property_exists($score, "score"));
-        $contacts = $writer->get_data([get_string('pluginname', 'block_atrisk'), get_string('privacy:path:contacts', 'block_atrisk')]);
+        $contacts = $writer->get_data([
+            get_string('pluginname', 'block_earlywarning'),
+            get_string('privacy:path:contacts', 'block_earlywarning'),
+        ]);
         $this->assertCount(1, $contacts->contacts);
         $this->assertSame('Phoned the student', $contacts->contacts[0]->note);
     }
@@ -102,21 +108,21 @@ final class provider_test extends provider_testcase {
     public function test_delete_for_user(): void {
         global $DB;
         $context = \context_course::instance($this->course->id);
-        provider::delete_data_for_user(new approved_contextlist($this->student, 'block_atrisk', [$context->id]));
-        $this->assertFalse($DB->record_exists('block_atrisk_scores', ['userid' => $this->student->id]));
-        $this->assertFalse($DB->record_exists('block_atrisk_contacts', ['userid' => $this->student->id]));
-        $this->assertTrue($DB->record_exists('block_atrisk_scores', ['userid' => $this->other->id]));
-        $this->assertTrue($DB->record_exists('block_atrisk_contacts', ['userid' => $this->other->id]));
+        provider::delete_data_for_user(new approved_contextlist($this->student, 'block_earlywarning', [$context->id]));
+        $this->assertFalse($DB->record_exists('block_earlywarning_scores', ['userid' => $this->student->id]));
+        $this->assertFalse($DB->record_exists('block_earlywarning_contacts', ['userid' => $this->student->id]));
+        $this->assertTrue($DB->record_exists('block_earlywarning_scores', ['userid' => $this->other->id]));
+        $this->assertTrue($DB->record_exists('block_earlywarning_contacts', ['userid' => $this->other->id]));
     }
 
     public function test_delete_for_users_and_all(): void {
         global $DB;
         $context = \context_course::instance($this->course->id);
-        provider::delete_data_for_users(new approved_userlist($context, 'block_atrisk', [$this->teacher->id]));
-        $this->assertSame(0, $DB->count_records('block_atrisk_contacts', ['teacherid' => $this->teacher->id]));
-        $this->assertSame(2, $DB->count_records('block_atrisk_scores', ['courseid' => $this->course->id]));
+        provider::delete_data_for_users(new approved_userlist($context, 'block_earlywarning', [$this->teacher->id]));
+        $this->assertSame(0, $DB->count_records('block_earlywarning_contacts', ['teacherid' => $this->teacher->id]));
+        $this->assertSame(2, $DB->count_records('block_earlywarning_scores', ['courseid' => $this->course->id]));
 
         provider::delete_data_for_all_users_in_context($context);
-        $this->assertSame(0, $DB->count_records('block_atrisk_scores', ['courseid' => $this->course->id]));
+        $this->assertSame(0, $DB->count_records('block_earlywarning_scores', ['courseid' => $this->course->id]));
     }
 }

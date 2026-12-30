@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace block_atrisk\local;
+namespace block_earlywarning\local;
 
 /**
  * Reads and writes the cached risk scores and the contact log.
  *
- * @package    block_atrisk
+ * @package    block_earlywarning
  * @copyright  2026 Martin Kiragu <sirmartins6@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class service {
-
     /**
      * Courses that have an at-risk block, with that block's config.
      * If a course has several instances the first one wins.
@@ -36,7 +35,7 @@ final class service {
         $sql = "SELECT bi.id, ctx.instanceid AS courseid, bi.configdata
                    FROM {block_instances} bi
                    JOIN {context} ctx ON ctx.id = bi.parentcontextid AND ctx.contextlevel = :courselevel
-                  WHERE bi.blockname = 'atrisk' AND ctx.instanceid <> :siteid
+                  WHERE bi.blockname = 'earlywarning' AND ctx.instanceid <> :siteid
                ORDER BY bi.id";
         $out = [];
         foreach ($DB->get_records_sql($sql, ['courselevel' => CONTEXT_COURSE, 'siteid' => SITEID]) as $r) {
@@ -86,7 +85,7 @@ final class service {
         $all = (new signals($course, $now))->for_course();
 
         $transaction = $DB->start_delegated_transaction();
-        $existing = $DB->get_records_menu('block_atrisk_scores', ['courseid' => $course->id], '', 'userid, id');
+        $existing = $DB->get_records_menu('block_earlywarning_scores', ['courseid' => $course->id], '', 'userid, id');
         foreach ($all as $userid => $sig) {
             $result = $scorer->score($sig);
             $activity = $sig['activity'];
@@ -103,15 +102,15 @@ final class service {
             ];
             if (isset($existing[$userid])) {
                 $record->id = $existing[$userid];
-                $DB->update_record('block_atrisk_scores', $record);
+                $DB->update_record('block_earlywarning_scores', $record);
                 unset($existing[$userid]);
             } else {
-                $DB->insert_record('block_atrisk_scores', $record);
+                $DB->insert_record('block_earlywarning_scores', $record);
             }
         }
         // Students who left the course drop off the dashboard.
         if ($existing) {
-            $DB->delete_records_list('block_atrisk_scores', 'id', array_values($existing));
+            $DB->delete_records_list('block_earlywarning_scores', 'id', array_values($existing));
         }
         $transaction->allow_commit();
         return count($all);
@@ -120,7 +119,7 @@ final class service {
     /**
      * Dashboard rows for a course, highest risk first.
      *
-     * The caller must have checked block/atrisk:view in the course context.
+     * The caller must have checked block/earlywarning:view in the course context.
      *
      * @param int $courseid
      * @param string|null $level Only this level, or null for all.
@@ -136,10 +135,10 @@ final class service {
             $params['level'] = $level;
         }
         $sql = "SELECT s.*, $userfields, u.email, lc.lastcontact
-                   FROM {block_atrisk_scores} s
+                   FROM {block_earlywarning_scores} s
                    JOIN {user} u ON u.id = s.userid AND u.deleted = 0
               LEFT JOIN (SELECT userid, MAX(timecreated) AS lastcontact
-                           FROM {block_atrisk_contacts}
+                           FROM {block_earlywarning_contacts}
                           WHERE courseid = :courseid2
                        GROUP BY userid) lc ON lc.userid = s.userid
                   WHERE s.courseid = :courseid $where
@@ -155,7 +154,7 @@ final class service {
      */
     public static function level_counts(int $courseid): array {
         global $DB;
-        $counts = $DB->get_records_sql_menu("SELECT level, COUNT(1) FROM {block_atrisk_scores}
+        $counts = $DB->get_records_sql_menu("SELECT level, COUNT(1) FROM {block_earlywarning_scores}
                                                WHERE courseid = :courseid GROUP BY level", ['courseid' => $courseid]);
         return [
             scorer::LEVEL_HIGH => (int) ($counts[scorer::LEVEL_HIGH] ?? 0),
@@ -172,7 +171,10 @@ final class service {
      */
     public static function last_computed(int $courseid): int {
         global $DB;
-        return (int) $DB->get_field_sql("SELECT MAX(timecomputed) FROM {block_atrisk_scores} WHERE courseid = ?", [$courseid]);
+        return (int) $DB->get_field_sql(
+            "SELECT MAX(timecomputed) FROM {block_earlywarning_scores} WHERE courseid = ?",
+            [$courseid]
+        );
     }
 
     /**
@@ -187,7 +189,7 @@ final class service {
      */
     public static function log_contact(int $courseid, int $userid, int $teacherid, string $type, string $note): int {
         global $DB;
-        return $DB->insert_record('block_atrisk_contacts', (object) [
+        return $DB->insert_record('block_earlywarning_contacts', (object) [
             'courseid' => $courseid,
             'userid' => $userid,
             'teacherid' => $teacherid,
@@ -206,7 +208,7 @@ final class service {
      */
     public static function is_scored_student(int $courseid, int $userid): bool {
         global $DB;
-        return $DB->record_exists('block_atrisk_scores', ['courseid' => $courseid, 'userid' => $userid]);
+        return $DB->record_exists('block_earlywarning_scores', ['courseid' => $courseid, 'userid' => $userid]);
     }
 
     /**
