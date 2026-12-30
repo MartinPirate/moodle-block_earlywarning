@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/MartinPirate/moodle-block_earlywarning/actions/workflows/moodle-ci.yml/badge.svg)
 
-Moodle 5.0 · PHP 8.2+ · Maturity Beta 0.1.0
+Moodle 5.0 · PHP 8.2+ · Maturity Beta 0.1.1
 
 ![The at-risk students dashboard: level counts, the scoring model and a sorted table with reasons, activity sparklines and actions](screenshots/02-dashboard.png)
 
@@ -323,7 +323,7 @@ This adds five assignments, two quizzes and five readings (tagged with idnumber 
 
 ## Status and roadmap
 
-**Status: Beta (0.1.0).** It works end to end on Moodle 5.0 and is covered by tests and CI, but it has not yet run on a large production site.
+**Status: Beta (0.1.1).** It works end to end on Moodle 5.0 and is covered by tests and CI, but it has not yet run on a large production site.
 
 Known limitations:
 
