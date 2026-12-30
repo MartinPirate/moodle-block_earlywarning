@@ -520,6 +520,7 @@
     fill: var(--earlywarning-low);
 }
 .block_earlywarning-spark .line {
+    /* stylelint-disable-next-line declaration-no-important */
     fill: none !important;
 }
 

@@ -70,6 +70,18 @@ define([
      * @returns {Promise}
      */
     var openModal = function(title, body, saveLabel, onSave) {
+        var handleSave = function(modal, e) {
+            e.preventDefault();
+            var saveButton = modal.getFooter().find('[data-action="save"]');
+            saveButton.prop('disabled', true);
+            onSave(modal.getBody()[0]).then(function() {
+                modal.destroy();
+                return null;
+            }).catch(function(err) {
+                saveButton.prop('disabled', false);
+                Notification.exception(err);
+            });
+        };
         return ModalSaveCancel.create({
             title: title,
             body: body,
@@ -78,16 +90,7 @@ define([
             show: true
         }).then(function(modal) {
             modal.getRoot().on(ModalEvents.save, function(e) {
-                e.preventDefault();
-                var saveButton = modal.getFooter().find('[data-action="save"]');
-                saveButton.prop('disabled', true);
-                onSave(modal.getBody()[0]).then(function() {
-                    modal.destroy();
-                    return null;
-                }).catch(function(err) {
-                    saveButton.prop('disabled', false);
-                    Notification.exception(err);
-                });
+                handleSave(modal, e);
             });
             modal.getRoot().on(ModalEvents.shown, function() {
                 var field = modal.getBody()[0].querySelector('textarea');
