@@ -1,0 +1,35 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_atrisk/nudge_body
+
+    Body of the nudge modal: editable message.
+
+    Example context (json):
+    { "fullname": "Amina Otieno", "userpicture": "", "text": "Hi Amina", "reasonshtml": "" }
+}}
+<div class="block_atrisk-modal">
+    <div class="block_atrisk-modal-who">
+        <span class="block_atrisk-avatar">{{{userpicture}}}</span>
+        <div>
+            <div class="fw-semibold">{{fullname}}</div>
+            <div class="block_atrisk-reasons">{{{reasonshtml}}}</div>
+        </div>
+    </div>
+    <label class="form-label" for="block_atrisk-nudge-text">{{#str}}nudge_help, block_atrisk{{/str}}</label>
+    <textarea id="block_atrisk-nudge-text" class="form-control" rows="9" maxlength="4000">{{text}}</textarea>
+</div>

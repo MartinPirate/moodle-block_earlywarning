@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_atrisk/block
+
+    Course page block: counts per level, top students to look at, link to the dashboard.
+
+    Example context (json):
+    {
+        "courseid": 2, "hasdata": true, "high": 4, "medium": 6, "low": 14, "total": 24, "hastop": true,
+        "top": [{"fullname": "Amina Otieno", "userpicture": "", "profileurl": "#", "level": "high",
+                 "levelname": "High risk", "score": 81,
+                 "topreason": {"text": "No login for 19 days", "icon": "fa-moon", "signal": "inactivity"} }],
+        "dashboardurl": "#", "recomputeurl": "#", "cancontact": true, "computed": "30/12/26, 02:14"
+    }
+}}
+<div class="block_atrisk-summary">
+    {{#hasdata}}
+    <div class="block_atrisk-tiles">
+        <a class="block_atrisk-tile block_atrisk-tile-high" href="{{dashboardurl}}&amp;level=high">
+            <span class="block_atrisk-tile-num">{{high}}</span><span class="block_atrisk-tile-label">{{#str}}level_high, block_atrisk{{/str}}</span>
+        </a>
+        <a class="block_atrisk-tile block_atrisk-tile-medium" href="{{dashboardurl}}&amp;level=medium">
+            <span class="block_atrisk-tile-num">{{medium}}</span><span class="block_atrisk-tile-label">{{#str}}level_medium, block_atrisk{{/str}}</span>
+        </a>
+        <a class="block_atrisk-tile block_atrisk-tile-low" href="{{dashboardurl}}&amp;level=low">
+            <span class="block_atrisk-tile-num">{{low}}</span><span class="block_atrisk-tile-label">{{#str}}level_low, block_atrisk{{/str}}</span>
+        </a>
+    </div>
+    {{#hastop}}
+    <ul class="block_atrisk-toplist list-unstyled">
+        {{#top}}
+        <li class="block_atrisk-topitem">
+            <span class="block_atrisk-avatar">{{{userpicture}}}</span>
+            <span class="block_atrisk-topbody">
+                <span class="block_atrisk-topname"><a href="{{profileurl}}">{{fullname}}</a>{{> block_atrisk/level_badge}}</span>
+                {{#topreason}}{{> block_atrisk/reason_chip}}{{/topreason}}
+            </span>
+        </li>
+        {{/top}}
+    </ul>
+    {{/hastop}}
+    {{^hastop}}
+    <p class="block_atrisk-allclear"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{#str}}allclear, block_atrisk{{/str}}</p>
+    {{/hastop}}
+    <a class="btn btn-primary w-100 block_atrisk-open" href="{{dashboardurl}}">
+        {{#str}}viewall, block_atrisk, {{total}}{{/str}}<i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+    </a>
+    <div class="block_atrisk-meta">{{#str}}lastcomputed, block_atrisk, {{computed}}{{/str}}</div>
+    {{/hasdata}}
+    {{^hasdata}}
+    <div class="block_atrisk-empty">
+        <i class="fa-solid fa-seedling" aria-hidden="true"></i>
+        <p>{{#str}}nodata, block_atrisk{{/str}}</p>
+        <a class="btn btn-outline-primary btn-sm" href="{{recomputeurl}}">{{#str}}computenow, block_atrisk{{/str}}</a>
+    </div>
+    {{/hasdata}}
+</div>
